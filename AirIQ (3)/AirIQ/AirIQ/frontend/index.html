@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirIQ - Smart City Air Quality Intelligence System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="static/css/styles.css">
+    <link rel="stylesheet" href="static/css/chatbot.css">
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="bg-black/20 backdrop-blur-lg border-b border-purple-500/20 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-cyan-400 to-purple-500 rounded-lg flex items-center justify-center glow-blue">
+                        <i class="fas fa-wind text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent neon-text">AirIQ</h1>
+                        <p class="text-sm text-gray-300">Smart City Air Quality Intelligence</p>
+                    </div>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-cyan-400 font-semibold">Dashboard</a>
+                    <a href="realtime.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Real-Time</a>
+                    <a href="prediction.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Predictions</a>
+                    <a href="map.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Map</a>
+                    <a href="digital_twin.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Digital Twin</a>
+                    <a href="3d-digital-twin.html" class="text-gray-300 hover:text-cyan-400 transition-colors">3D Twin</a>
+                    <a href="ncet-campus-twin.html" class="text-gray-300 hover:text-cyan-400 transition-colors">NCET Campus</a>
+                    <a href="health.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Health</a>
+                    <a href="school_mode.html" class="text-gray-300 hover:text-cyan-400 transition-colors">School Mode</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-purple-500/10"></div>
+        <div class="container mx-auto px-6 py-16 relative">
+            <div class="text-center">
+                <h2 class="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                    Smart City Dashboard
+                </h2>
+                <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">
+                    AI-Powered Air Quality Intelligence for Devanahalli, Bangalore
+                </p>
+                <div class="flex items-center justify-center space-x-4 mb-8">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                        <span class="text-sm text-gray-300">Live Monitoring</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-blue-400 rounded-full animate-pulse"></div>
+                        <span class="text-sm text-gray-300">AI Predictions</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-purple-400 rounded-full animate-pulse"></div>
+                        <span class="text-sm text-gray-300">Smart Recommendations</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Dashboard -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-cyan-500/20 p-6 hover-lift">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Current AQI</p>
+                        <p id="current-aqi" class="text-3xl font-bold text-cyan-400">--</p>
+                        <p id="current-category" class="text-sm text-gray-300">Loading...</p>
+                    </div>
+                    <div class="w-16 h-16 bg-gradient-to-r from-cyan-400/20 to-blue-500/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-wind text-2xl text-cyan-400"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-green-500/20 p-6 hover-lift">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Active Zones</p>
+                        <p id="active-zones-count" class="text-3xl font-bold text-green-400">5</p>
+                        <p class="text-sm text-gray-300">Monitoring</p>
+                    </div>
+                    <div class="w-16 h-16 bg-gradient-to-r from-green-400/20 to-emerald-500/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-map-marker-alt text-2xl text-green-400"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6 hover-lift">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">AI Predictions</p>
+                        <p id="prediction-trend" class="text-3xl font-bold text-purple-400">--</p>
+                        <p class="text-sm text-gray-300">Next 24h</p>
+                    </div>
+                    <div class="w-16 h-16 bg-gradient-to-r from-purple-400/20 to-pink-500/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-brain text-2xl text-purple-400"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-orange-500/20 p-6 hover-lift">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Health Alerts</p>
+                        <p id="health-alerts-count" class="text-3xl font-bold text-orange-400">--</p>
+                        <p class="text-sm text-gray-300">Active</p>
+                    </div>
+                    <div class="w-16 h-16 bg-gradient-to-r from-orange-400/20 to-red-500/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-heartbeat text-2xl text-orange-400"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <!-- Real-time AQI Gauge -->
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6 text-center">Live AQI Monitor</h3>
+                <div class="relative">
+                    <canvas id="aqi-gauge" width="300" height="300"></canvas>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="text-center">
+                            <div id="gauge-aqi-value" class="text-4xl font-bold text-white">--</div>
+                            <div id="gauge-aqi-category" class="text-sm text-gray-300">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">Quick Actions</h3>
+                <div class="space-y-4">
+                    <a href="realtime.html" class="block w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white p-4 rounded-lg transition-all transform hover:scale-105">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-chart-line text-xl"></i>
+                            <div>
+                                <div class="font-semibold">Real-Time Monitoring</div>
+                                <div class="text-sm opacity-80">Live air quality data</div>
+                            </div>
+                        </div>
+                    </a>
+                    
+                    <a href="prediction.html" class="block w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white p-4 rounded-lg transition-all transform hover:scale-105">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-brain text-xl"></i>
+                            <div>
+                                <div class="font-semibold">AI Predictions</div>
+                                <div class="text-sm opacity-80">Forecast pollution levels</div>
+                            </div>
+                        </div>
+                    </a>
+                    
+                    <a href="map.html" class="block w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white p-4 rounded-lg transition-all transform hover:scale-105">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-map text-xl"></i>
+                            <div>
+                                <div class="font-semibold">Interactive Map</div>
+                                <div class="text-sm opacity-80">Explore pollution zones</div>
+                            </div>
+                        </div>
+                    </a>
+                    
+                    <a href="health.html" class="block w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white p-4 rounded-lg transition-all transform hover:scale-105">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-heartbeat text-xl"></i>
+                            <div>
+                                <div class="font-semibold">Health Advisory</div>
+                                <div class="text-sm opacity-80">Personalized recommendations</div>
+                            </div>
+                        </div>
+                    </a>
+                    
+                    <a href="3d-digital-twin.html" class="block w-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white p-4 rounded-lg transition-all transform hover:scale-105">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-cube text-xl"></i>
+                            <div>
+                                <div class="font-semibold">3D Digital Twin</div>
+                                <div class="text-sm opacity-80">Smart city visualization</div>
+                            </div>
+                        </div>
+                    </a>
+                    
+                    <a href="ncet-campus-twin.html" class="block w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white p-4 rounded-lg transition-all transform hover:scale-105">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-university text-xl"></i>
+                            <div>
+                                <div class="font-semibold">NCET Campus Twin</div>
+                                <div class="text-sm opacity-80">Campus air quality monitoring</div>
+                            </div>
+                        </div>
+                    </a>
+                    
+                    <button onclick="openChatbot()" class="block w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white p-4 rounded-lg transition-all transform hover:scale-105">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-comments text-xl"></i>
+                            <div>
+                                <div class="font-semibold">AI Environmental Assistant</div>
+                                <div class="text-sm opacity-80">Ask about air quality & pollution</div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Current Weather -->
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">Weather Conditions</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-3 bg-blue-500/10 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-thermometer-half text-blue-400"></i>
+                            <span>Temperature</span>
+                        </div>
+                        <span id="weather-temp" class="font-semibold">-- °C</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 bg-cyan-500/10 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-tint text-cyan-400"></i>
+                            <span>Humidity</span>
+                        </div>
+                        <span id="weather-humidity" class="font-semibold">-- %</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 bg-green-500/10 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-wind text-green-400"></i>
+                            <span>Wind Speed</span>
+                        </div>
+                        <span id="weather-wind" class="font-semibold">-- km/h</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 bg-purple-500/10 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-compress-arrows-alt text-purple-400"></i>
+                            <span>Pressure</span>
+                        </div>
+                        <span id="weather-pressure" class="font-semibold">-- hPa</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Smart Traffic Pollution Control Simulator -->
+        <div class="mb-8" id="dashboard-grid">
+            <div id="traffic-simulator-container"></div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-4">24-Hour AQI Trend</h3>
+                <canvas id="trend-chart" width="400" height="200"></canvas>
+            </div>
+            
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-4">Pollutant Distribution</h3>
+                <canvas id="pollutant-distribution" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <script src="static/js/api.js"></script>
+    <script src="static/js/charts.js"></script>
+    <script src="static/js/dashboard.js"></script>
+    <script src="static/js/traffic_simulator.js"></script>
+    <script src="static/js/chatbot.js"></script>
+    <script>
+        // Dashboard initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dashboard.js will handle the main initialization
+            setupChatbotIntegration();
+            initializeTrafficSimulator();
+        });
+
+        function initializeTrafficSimulator() {
+            // Initialize the traffic simulator after dashboard data is loaded
+            setTimeout(() => {
+                if (window.TrafficPollutionSimulator) {
+                    const container = document.getElementById('traffic-simulator-container');
+                    if (container) {
+                        const simulator = new TrafficPollutionSimulator();
+                        const widget = simulator.createSimulatorWidget();
+                        container.appendChild(widget);
+                        
+                        // Setup the simulator
+                        simulator.setupEventListeners();
+                        simulator.updateCurrentAQI();
+                        
+                        // Store reference for updates
+                        window.trafficSimulator = simulator;
+                        
+                        console.log('Traffic Pollution Simulator initialized on dashboard');
+                    }
+                }
+            }, 2000);
+        }
+
+        function setupChatbotIntegration() {
+            // Add contextual chatbot triggers based on AQI levels
+            setTimeout(() => {
+                const currentAQI = parseInt(document.getElementById('current-aqi')?.textContent) || 0;
+                
+                // Show chatbot suggestion for high pollution
+                if (currentAQI > 150) {
+                    showChatbotSuggestion('High pollution detected! Ask me about health precautions and safety measures.');
+                } else if (currentAQI > 100) {
+                    showChatbotSuggestion('Moderate pollution levels. Want to know if it\'s safe for outdoor activities?');
+                }
+            }, 3000);
+        }
+        
+        function showChatbotSuggestion(message) {
+            // Create a subtle notification to encourage chatbot use
+            const notification = document.createElement('div');
+            notification.className = 'fixed bottom-24 right-24 bg-gradient-to-r from-emerald-500 to-cyan-500 text-white p-4 rounded-lg shadow-lg max-w-sm z-50 transform translate-y-full opacity-0 transition-all duration-500';
+            notification.innerHTML = `
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-seedling text-lg mt-1"></i>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium">AI Environmental Assistant</p>
+                        <p class="text-xs opacity-90 mt-1">${message}</p>
+                        <button onclick="openChatbotWithMessage('${message.includes('High pollution') ? 'Why is pollution high today?' : 'Is it safe to go outside?'}')" class="text-xs underline mt-2 hover:no-underline">
+                            Ask now
+                        </button>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-white/70 hover:text-white">
+                        <i class="fas fa-times text-sm"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.classList.remove('translate-y-full', 'opacity-0');
+            }, 100);
+            
+            // Auto-hide after 10 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.classList.add('translate-y-full', 'opacity-0');
+                    setTimeout(() => notification.remove(), 500);
+                }
+            }, 10000);
+        }
+
+        async function loadDashboardData() {
+            try {
+                // Load real-time data
+                const realtimeData = await AirIQAPI.getRealtimeData();
+                updateDashboardStats(realtimeData);
+                
+                // Load weather data
+                const weatherResponse = await fetch(`${API_BASE}/weather/current`);
+                const weatherData = await weatherResponse.json();
+                updateWeatherDisplay(weatherData);
+                
+                // Generate sample trend data
+                generateTrendCharts();
+                
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                loadFallbackDashboardData();
+            }
+        }
+
+        function updateDashboardStats(data) {
+            // Update main stats
+            document.getElementById('current-aqi').textContent = data.city_average.aqi;
+            document.getElementById('current-category').textContent = data.city_average.category;
+            
+            // Update gauge
+            document.getElementById('gauge-aqi-value').textContent = data.city_average.aqi;
+            document.getElementById('gauge-aqi-category').textContent = data.city_average.category;
+            
+            // Create AQI gauge
+            createGaugeChart('aqi-gauge', data.city_average.aqi);
+            
+            // Count zones by status
+            let alertZones = 0;
+            Object.values(data.zones).forEach(zone => {
+                if (zone.aqi > 150) alertZones++;
+            });
+            
+            document.getElementById('health-alerts-count').textContent = alertZones;
+            document.getElementById('prediction-trend').textContent = alertZones > 2 ? 'HIGH' : 'STABLE';
+        }
+
+        function updateWeatherDisplay(weather) {
+            document.getElementById('weather-temp').textContent = `${weather.temperature || '--'} °C`;
+            document.getElementById('weather-humidity').textContent = `${weather.humidity || '--'} %`;
+            document.getElementById('weather-wind').textContent = `${weather.windSpeed || '--'} km/h`;
+            document.getElementById('weather-pressure').textContent = `${weather.pressure || '--'} hPa`;
+        }
+
+        function generateTrendCharts() {
+            // Generate 24-hour trend data
+            const hours = [];
+            const aqiValues = [];
+            
+            for (let i = 23; i >= 0; i--) {
+                const time = new Date();
+                time.setHours(time.getHours() - i);
+                hours.push(time.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}));
+                aqiValues.push(100 + Math.sin(i * 0.5) * 30 + Math.random() * 20 - 10);
+            }
+            
+            updateAQITrendChart(hours, aqiValues);
+            
+            // Generate pollutant distribution
+            const pollutantData = {
+                pm25: [35, 42, 38, 45, 40],
+                pm10: [65, 72, 68, 75, 70],
+                no2: [40, 45, 42, 48, 44],
+                o3: [55, 60, 58, 62, 59]
+            };
+            
+            updatePollutantChart(pollutantData);
+        }
+
+        function loadFallbackDashboardData() {
+            // Fallback data when API is unavailable
+            document.getElementById('current-aqi').textContent = '112';
+            document.getElementById('current-category').textContent = 'Moderate';
+            document.getElementById('gauge-aqi-value').textContent = '112';
+            document.getElementById('gauge-aqi-category').textContent = 'Moderate';
+            document.getElementById('health-alerts-count').textContent = '2';
+            document.getElementById('prediction-trend').textContent = 'STABLE';
+            
+            // Fallback weather
+            document.getElementById('weather-temp').textContent = '28.5 °C';
+            document.getElementById('weather-humidity').textContent = '65 %';
+            document.getElementById('weather-wind').textContent = '5.2 km/h';
+            document.getElementById('weather-pressure').textContent = '1013 hPa';
+            
+            createGaugeChart('aqi-gauge', 112);
+            generateTrendCharts();
+        }
+
+        function startAutoRefresh() {
+            // Refresh data every 30 seconds
+            setInterval(loadDashboardData, 30000);
+        }
+    </script>
+</body>
+</html>

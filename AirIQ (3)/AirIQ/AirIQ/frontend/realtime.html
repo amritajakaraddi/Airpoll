@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Monitoring - AirIQ Smart City</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="static/css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="bg-black/20 backdrop-blur-lg border-b border-purple-500/20">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-cyan-400 to-purple-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-wind text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">AirIQ</h1>
+                        <p class="text-sm text-gray-300">Smart City Air Quality Intelligence</p>
+                    </div>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Dashboard</a>
+                    <a href="realtime.html" class="text-cyan-400 font-semibold">Real-Time</a>
+                    <a href="prediction.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Predictions</a>
+                    <a href="map.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Map</a>
+                    <a href="digital_twin.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Digital Twin</a>
+                    <a href="3d-digital-twin.html" class="text-gray-300 hover:text-cyan-400 transition-colors">3D Twin</a>
+                    <a href="health.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Health</a>
+                    <a href="school_mode.html" class="text-gray-300 hover:text-cyan-400 transition-colors">School Mode</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h2 class="text-4xl font-bold mb-4 bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                Real-Time Air Quality Monitoring
+            </h2>
+            <p class="text-gray-300 text-lg">Live data from Devanahalli, Bangalore</p>
+            <div class="mt-4 flex items-center justify-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                    <span class="text-sm text-gray-300">Live Updates</span>
+                </div>
+                <div class="text-sm text-gray-400" id="last-updated">Last updated: --</div>
+            </div>
+        </div>
+
+        <!-- City Overview -->
+        <div class="mb-8">
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-2xl font-bold mb-6 text-center">Devanahalli City Overview</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div id="city-aqi-gauge" class="w-32 h-32 mx-auto rounded-full flex items-center justify-center text-white font-bold text-3xl mb-4 relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-r from-cyan-400/20 to-purple-500/20 animate-pulse"></div>
+                            <span id="city-aqi-value" class="relative z-10">--</span>
+                        </div>
+                        <p class="text-gray-300">City Average AQI</p>
+                        <p id="city-aqi-category" class="font-semibold text-xl">Loading...</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-gradient-to-r from-blue-500/10 to-cyan-500/10 rounded-lg p-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-300">Active Zones</span>
+                                <span class="text-2xl font-bold text-cyan-400" id="active-zones">5</span>
+                            </div>
+                        </div>
+                        <div class="bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-lg p-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-300">Good Quality Zones</span>
+                                <span class="text-2xl font-bold text-green-400" id="good-zones">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-gradient-to-r from-orange-500/10 to-red-500/10 rounded-lg p-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-300">Alert Zones</span>
+                                <span class="text-2xl font-bold text-orange-400" id="alert-zones">--</span>
+                            </div>
+                        </div>
+                        <div class="bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-lg p-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-300">Data Points</span>
+                                <span class="text-2xl font-bold text-purple-400" id="data-points">25</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zone Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8" id="zone-cards">
+            <!-- Zone cards will be populated by JavaScript -->
+        </div>
+
+        <!-- Real-time Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-4">AQI Trends (Last 24 Hours)</h3>
+                <canvas id="aqi-trend-chart" width="400" height="200"></canvas>
+            </div>
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-4">Pollutant Levels</h3>
+                <canvas id="pollutant-chart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <script src="static/js/api.js"></script>
+    <script src="static/js/charts.js"></script>
+    <script>
+        // Real-time data management
+        let realtimeData = {};
+        let updateInterval;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRealtimeData();
+            startAutoUpdate();
+        });
+
+        async function loadRealtimeData() {
+            try {
+                const response = await fetch(`${API_BASE}/realtime`);
+                const data = await response.json();
+                
+                realtimeData = data;
+                updateUI(data);
+                updateCharts(data);
+                
+            } catch (error) {
+                console.error('Error loading realtime data:', error);
+                // Use fallback data
+                loadFallbackData();
+            }
+        }
+
+        function updateUI(data) {
+            // Update city overview
+            document.getElementById('city-aqi-value').textContent = data.city_average.aqi;
+            document.getElementById('city-aqi-category').textContent = data.city_average.category;
+            document.getElementById('last-updated').textContent = `Last updated: ${new Date(data.last_updated).toLocaleTimeString()}`;
+            
+            // Update city gauge color
+            const cityGauge = document.getElementById('city-aqi-gauge');
+            cityGauge.style.backgroundColor = getAQIColor(data.city_average.aqi);
+            
+            // Count zones by quality
+            let goodZones = 0, alertZones = 0;
+            Object.values(data.zones).forEach(zone => {
+                if (zone.aqi <= 100) goodZones++;
+                if (zone.aqi > 150) alertZones++;
+            });
+            
+            document.getElementById('good-zones').textContent = goodZones;
+            document.getElementById('alert-zones').textContent = alertZones;
+            
+            // Update zone cards
+            updateZoneCards(data.zones);
+        }
+
+        function updateZoneCards(zones) {
+            const container = document.getElementById('zone-cards');
+            container.innerHTML = '';
+            
+            Object.entries(zones).forEach(([zoneId, zone]) => {
+                const card = createZoneCard(zone);
+                container.appendChild(card);
+            });
+        }
+
+        function createZoneCard(zone) {
+            const card = document.createElement('div');
+            card.className = 'bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6 hover:border-cyan-500/40 transition-all duration-300 transform hover:scale-105';
+            
+            card.innerHTML = `
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">${zone.zone_name}</h3>
+                    <div class="w-4 h-4 rounded-full animate-pulse" style="background-color: ${zone.color}"></div>
+                </div>
+                
+                <div class="text-center mb-4">
+                    <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-white font-bold text-2xl mb-2" 
+                         style="background-color: ${zone.color}">
+                        ${zone.aqi}
+                    </div>
+                    <p class="text-sm text-gray-300">${zone.category}</p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div class="bg-blue-500/10 rounded-lg p-2">
+                        <div class="text-gray-400">PM2.5</div>
+                        <div class="font-semibold">${zone.pollutants.pm25} μg/m³</div>
+                    </div>
+                    <div class="bg-green-500/10 rounded-lg p-2">
+                        <div class="text-gray-400">PM10</div>
+                        <div class="font-semibold">${zone.pollutants.pm10} μg/m³</div>
+                    </div>
+                    <div class="bg-yellow-500/10 rounded-lg p-2">
+                        <div class="text-gray-400">Temp</div>
+                        <div class="font-semibold">${zone.weather.temperature}°C</div>
+                    </div>
+                    <div class="bg-purple-500/10 rounded-lg p-2">
+                        <div class="text-gray-400">Wind</div>
+                        <div class="font-semibold">${zone.weather.windSpeed} km/h</div>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function updateCharts(data) {
+            // Generate sample trend data
+            const hours = [];
+            const aqiValues = [];
+            
+            for (let i = 23; i >= 0; i--) {
+                const time = new Date();
+                time.setHours(time.getHours() - i);
+                hours.push(time.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}));
+                aqiValues.push(data.city_average.aqi + Math.random() * 20 - 10);
+            }
+            
+            // Update AQI trend chart
+            updateAQITrendChart(hours, aqiValues);
+            
+            // Update pollutant chart
+            const pollutantData = Object.values(data.zones).reduce((acc, zone) => {
+                acc.pm25.push(zone.pollutants.pm25);
+                acc.pm10.push(zone.pollutants.pm10);
+                acc.no2.push(zone.pollutants.no2);
+                acc.o3.push(zone.pollutants.o3);
+                return acc;
+            }, {pm25: [], pm10: [], no2: [], o3: []});
+            
+            updatePollutantChart(pollutantData);
+        }
+
+        function startAutoUpdate() {
+            updateInterval = setInterval(loadRealtimeData, 10000); // Update every 10 seconds
+        }
+
+        function loadFallbackData() {
+            // Fallback data for when API is unavailable
+            const fallbackData = {
+                zones: {
+                    devanahalli_town: {
+                        zone_name: 'Devanahalli Town',
+                        aqi: 95,
+                        category: 'Moderate',
+                        color: '#ffff00',
+                        pollutants: {pm25: 33.2, pm10: 61.8, no2: 39.9, o3: 52.2},
+                        weather: {temperature: 28.5, humidity: 65, windSpeed: 5.2, pressure: 1013}
+                    },
+                    airport_zone: {
+                        zone_name: 'Kempegowda Airport Zone',
+                        aqi: 130,
+                        category: 'Unhealthy for Sensitive Groups',
+                        color: '#ff7e00',
+                        pollutants: {pm25: 45.5, pm10: 84.5, no2: 54.6, o3: 71.5},
+                        weather: {temperature: 29.1, humidity: 62, windSpeed: 6.8, pressure: 1012}
+                    }
+                },
+                city_average: {aqi: 112, category: 'Unhealthy for Sensitive Groups'},
+                last_updated: new Date().toISOString()
+            };
+            
+            updateUI(fallbackData);
+            updateCharts(fallbackData);
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+        });
+    </script>
+</body>
+</html>

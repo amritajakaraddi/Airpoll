@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Advisory - AirIQ Smart City</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="bg-black/20 backdrop-blur-lg border-b border-purple-500/20">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-cyan-400 to-purple-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-wind text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">AirIQ</h1>
+                        <p class="text-sm text-gray-300">Smart City Air Quality Intelligence</p>
+                    </div>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Dashboard</a>
+                    <a href="realtime.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Real-Time</a>
+                    <a href="prediction.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Predictions</a>
+                    <a href="map.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Map</a>
+                    <a href="digital_twin.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Digital Twin</a>
+                    <a href="health.html" class="text-cyan-400 font-semibold">Health</a>
+                    <a href="school_mode.html" class="text-gray-300 hover:text-cyan-400 transition-colors">School Mode</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h2 class="text-4xl font-bold mb-4 bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                AI Health Advisory System
+            </h2>
+            <p class="text-gray-300 text-lg">Personalized health recommendations based on air quality conditions</p>
+        </div>
+
+        <!-- Current AQI Status -->
+        <div class="mb-8">
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <div class="text-center">
+                    <h3 class="text-xl font-bold mb-4">Current Air Quality Status</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="text-center">
+                            <div id="current-aqi-circle" class="w-24 h-24 mx-auto rounded-full flex items-center justify-center text-white font-bold text-2xl mb-2">
+                                <span id="current-aqi-value">--</span>
+                            </div>
+                            <p class="text-gray-300">Current AQI</p>
+                            <p id="current-aqi-category" class="font-semibold text-lg">Loading...</p>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">PM2.5:</span>
+                                <span id="current-pm25" class="font-semibold">-- μg/m³</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">PM10:</span>
+                                <span id="current-pm10" class="font-semibold">-- μg/m³</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">NO2:</span>
+                                <span id="current-no2" class="font-semibold">-- μg/m³</span>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">Temperature:</span>
+                                <span id="current-temp" class="font-semibold">-- °C</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">Humidity:</span>
+                                <span id="current-humidity" class="font-semibold">-- %</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">Wind Speed:</span>
+                                <span id="current-wind" class="font-semibold">-- km/h</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Profile -->
+        <div class="mb-8">
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">Personal Health Profile</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Risk Group</label>
+                        <select id="risk-group" class="w-full p-3 bg-gray-800 border border-gray-600 rounded-lg text-white">
+                            <option value="healthy_adult">Healthy Adult</option>
+                            <option value="children">Children (0-12 years)</option>
+                            <option value="elderly">Elderly (65+ years)</option>
+                            <option value="asthma">People with Asthma</option>
+                            <option value="heart_disease">Heart Disease Patients</option>
+                            <option value="copd">COPD Patients</option>
+                            <option value="pregnant">Pregnant Women</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Activity Level</label>
+                        <select id="activity-level" class="w-full p-3 bg-gray-800 border border-gray-600 rounded-lg text-white">
+                            <option value="light">Light Activity</option>
+                            <option value="moderate" selected>Moderate Activity</option>
+                            <option value="vigorous">Vigorous Activity</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button id="get-health-advisory" class="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white px-6 py-3 rounded-lg transition-all font-semibold">
+                            <i class="fas fa-heartbeat mr-2"></i>Get Health Advisory
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Advisory Results -->
+        <div id="health-advisory-results" class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8" style="display: none;">
+            <!-- Risk Assessment -->
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">Risk Assessment</h3>
+                <div class="space-y-4">
+                    <div class="text-center mb-6">
+                        <div id="risk-score-circle" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-white font-bold text-xl mb-2">
+                            <span id="risk-score-value">--</span>
+                        </div>
+                        <p class="text-sm text-gray-300">Risk Score</p>
+                        <p id="risk-level" class="font-semibold text-lg">--</p>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center p-3 bg-gray-700/30 rounded-lg">
+                            <span class="text-gray-300">Mask Required:</span>
+                            <span id="mask-required" class="font-semibold">--</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-gray-700/30 rounded-lg">
+                            <span class="text-gray-300">Outdoor Activities:</span>
+                            <span id="outdoor-status" class="font-semibold">--</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-gray-700/30 rounded-lg">
+                            <span class="text-gray-300">Exercise Recommendation:</span>
+                            <span id="exercise-status" class="font-semibold">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Effects -->
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">Health Effects</h3>
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-semibold text-red-400 mb-2">Short-term Effects</h4>
+                        <div id="short-term-effects" class="text-sm text-gray-300 space-y-1">
+                            <!-- Effects will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold text-orange-400 mb-2">Long-term Effects</h4>
+                        <div id="long-term-effects" class="text-sm text-gray-300 space-y-1">
+                            <!-- Effects will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 p-3 bg-red-500/10 rounded-lg border border-red-500/20">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <i class="fas fa-exclamation-triangle text-red-400"></i>
+                            <span class="font-semibold text-red-400">Severity Level</span>
+                        </div>
+                        <span id="severity-level" class="text-sm">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div id="recommendations-section" class="mb-8" style="display: none;">
+            <div class="bg-gradient-to-r from-green-500/20 to-emerald-500/20 backdrop-blur-lg rounded-2xl border border-green-500/40 p-6">
+                <h3 class="text-xl font-bold mb-6">
+                    <i class="fas fa-shield-alt text-green-400 mr-2"></i>
+                    Personalized Recommendations
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-semibold mb-3 text-green-400">General Advice</h4>
+                        <div id="general-recommendations" class="space-y-2">
+                            <!-- Recommendations will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-3 text-blue-400">Protective Measures</h4>
+                        <div id="protective-measures" class="space-y-2">
+                            <!-- Measures will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Symptom Warnings -->
+        <div id="symptom-warnings-section" class="mb-8" style="display: none;">
+            <div class="bg-gradient-to-r from-red-500/20 to-orange-500/20 backdrop-blur-lg rounded-2xl border border-red-500/40 p-6">
+                <h3 class="text-xl font-bold mb-6">
+                    <i class="fas fa-exclamation-circle text-red-400 mr-2"></i>
+                    Health Monitoring
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <h4 class="font-semibold mb-3 text-yellow-400">Watch For</h4>
+                        <div id="watch-for-symptoms" class="space-y-2">
+                            <!-- Symptoms will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-3 text-orange-400">Seek Help If</h4>
+                        <div id="seek-help-symptoms" class="space-y-2">
+                            <!-- Symptoms will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-3 text-red-400">Emergency Signs</h4>
+                        <div id="emergency-symptoms" class="space-y-2">
+                            <!-- Symptoms will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Indoor Air Quality Tips -->
+        <div id="indoor-tips-section" class="mb-8" style="display: none;">
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">
+                    <i class="fas fa-home text-purple-400 mr-2"></i>
+                    Indoor Air Quality Tips
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="p-4 bg-blue-500/10 rounded-lg">
+                            <h4 class="font-semibold text-blue-400 mb-2">Ventilation</h4>
+                            <p id="ventilation-advice" class="text-sm text-gray-300">--</p>
+                        </div>
+                        
+                        <div class="p-4 bg-green-500/10 rounded-lg">
+                            <h4 class="font-semibold text-green-400 mb-2">Air Purifier</h4>
+                            <p id="air-purifier-advice" class="text-sm text-gray-300">--</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="p-4 bg-emerald-500/10 rounded-lg">
+                            <h4 class="font-semibold text-emerald-400 mb-2">Recommended Plants</h4>
+                            <div id="recommended-plants" class="text-sm text-gray-300">
+                                <!-- Plants will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div class="p-4 bg-purple-500/10 rounded-lg">
+                            <h4 class="font-semibold text-purple-400 mb-2">Activities</h4>
+                            <div id="indoor-activities" class="text-sm text-gray-300">
+                                <!-- Activities will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="static/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCurrentAirQuality();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('get-health-advisory').addEventListener('click', getHealthAdvisory);
+        }
+
+        async function loadCurrentAirQuality() {
+            try {
+                const [aqResponse, weatherResponse] = await Promise.all([
+                    fetch(`${API_BASE}/air-quality/current`),
+                    fetch(`${API_BASE}/weather/current`)
+                ]);
+                
+                const aqData = await aqResponse.json();
+                const weatherData = await weatherResponse.json();
+                
+                updateCurrentAQIDisplay(aqData, weatherData);
+                
+            } catch (error) {
+                console.error('Error loading current air quality:', error);
+                loadFallbackAQIData();
+            }
+        }
+
+        function updateCurrentAQIDisplay(aqData, weatherData) {
+            const aqi = aqData.aqi?.value || 100;
+            
+            document.getElementById('current-aqi-value').textContent = aqi;
+            document.getElementById('current-aqi-category').textContent = aqData.aqi?.category || 'Moderate';
+            
+            const aqiCircle = document.getElementById('current-aqi-circle');
+            aqiCircle.style.backgroundColor = getAQIColor(aqi);
+            
+            // Update pollutants
+            document.getElementById('current-pm25').textContent = `${aqData.averages?.pm25 || '--'} μg/m³`;
+            document.getElementById('current-pm10').textContent = `${aqData.averages?.pm10 || '--'} μg/m³`;
+            document.getElementById('current-no2').textContent = `${aqData.averages?.no2 || '--'} μg/m³`;
+            
+            // Update weather
+            document.getElementById('current-temp').textContent = `${weatherData.temperature || '--'} °C`;
+            document.getElementById('current-humidity').textContent = `${weatherData.humidity || '--'} %`;
+            document.getElementById('current-wind').textContent = `${weatherData.windSpeed || '--'} km/h`;
+        }
+
+        async function getHealthAdvisory() {
+            const button = document.getElementById('get-health-advisory');
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Analyzing...';
+            button.disabled = true;
+
+            try {
+                const aqi = parseInt(document.getElementById('current-aqi-value').textContent) || 100;
+                const riskGroup = document.getElementById('risk-group').value;
+                const activityLevel = document.getElementById('activity-level').value;
+
+                const advisory = await AirIQAPI.getHealthAdvisory(aqi, {
+                    risk_group: riskGroup,
+                    activity_level: activityLevel
+                });
+
+                displayHealthAdvisory(advisory);
+                showNotification('Health advisory generated successfully!', 'success');
+
+            } catch (error) {
+                console.error('Error getting health advisory:', error);
+                showNotification('Failed to get advisory. Using sample data.', 'warning');
+                generateFallbackAdvisory();
+            } finally {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+
+        function displayHealthAdvisory(advisory) {
+            // Show all sections
+            document.getElementById('health-advisory-results').style.display = 'grid';
+            document.getElementById('recommendations-section').style.display = 'block';
+            document.getElementById('symptom-warnings-section').style.display = 'block';
+            document.getElementById('indoor-tips-section').style.display = 'block';
+
+            // Update risk assessment
+            document.getElementById('risk-score-value').textContent = advisory.riskScore;
+            document.getElementById('risk-level').textContent = advisory.riskLevel;
+            
+            const riskCircle = document.getElementById('risk-score-circle');
+            const riskColors = {
+                'Low': '#10b981',
+                'Moderate': '#f59e0b',
+                'High': '#ef4444',
+                'Very High': '#dc2626',
+                'Extreme': '#7c2d12'
+            };
+            riskCircle.style.backgroundColor = riskColors[advisory.riskLevel] || '#6b7280';
+
+            document.getElementById('mask-required').textContent = advisory.maskRecommendation.required ? 'Yes' : 'No';
+            document.getElementById('outdoor-status').textContent = advisory.outdoorActivities.outdoor;
+            document.getElementById('exercise-status').textContent = advisory.outdoorActivities.exercise;
+
+            // Update health effects
+            displayHealthEffects(advisory.healthEffects);
+            
+            // Update recommendations
+            displayRecommendations(advisory.generalRecommendations, advisory.protectiveMeasures);
+            
+            // Update symptom warnings
+            displaySymptomWarnings(advisory.symptoms);
+            
+            // Update indoor tips
+            displayIndoorTips(advisory.indoorAirQuality);
+        }
+
+        function displayHealthEffects(effects) {
+            const shortTermContainer = document.getElementById('short-term-effects');
+            const longTermContainer = document.getElementById('long-term-effects');
+            
+            shortTermContainer.innerHTML = '';
+            longTermContainer.innerHTML = '';
+            
+            effects.shortTerm.forEach(effect => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center space-x-2';
+                div.innerHTML = `<i class="fas fa-circle text-red-400 text-xs"></i><span>${effect}</span>`;
+                shortTermContainer.appendChild(div);
+            });
+            
+            effects.longTerm.forEach(effect => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center space-x-2';
+                div.innerHTML = `<i class="fas fa-circle text-orange-400 text-xs"></i><span>${effect}</span>`;
+                longTermContainer.appendChild(div);
+            });
+            
+            document.getElementById('severity-level').textContent = effects.severity;
+        }
+
+        function displayRecommendations(general, protective) {
+            const generalContainer = document.getElementById('general-recommendations');
+            const protectiveContainer = document.getElementById('protective-measures');
+            
+            generalContainer.innerHTML = '';
+            protectiveContainer.innerHTML = '';
+            
+            general.forEach(rec => {
+                const div = document.createElement('div');
+                div.className = 'flex items-start space-x-2 p-2 bg-black/20 rounded';
+                div.innerHTML = `<i class="fas fa-check-circle text-green-400 mt-1"></i><span class="text-sm">${rec}</span>`;
+                generalContainer.appendChild(div);
+            });
+            
+            protective.forEach(measure => {
+                const div = document.createElement('div');
+                div.className = 'flex items-start space-x-2 p-2 bg-black/20 rounded';
+                div.innerHTML = `<i class="fas fa-shield-alt text-blue-400 mt-1"></i><span class="text-sm">${measure}</span>`;
+                protectiveContainer.appendChild(div);
+            });
+        }
+
+        function displaySymptomWarnings(symptoms) {
+            const watchContainer = document.getElementById('watch-for-symptoms');
+            const seekHelpContainer = document.getElementById('seek-help-symptoms');
+            const emergencyContainer = document.getElementById('emergency-symptoms');
+            
+            [watchContainer, seekHelpContainer, emergencyContainer].forEach(container => {
+                container.innerHTML = '';
+            });
+            
+            symptoms.watchFor.forEach(symptom => {
+                const div = document.createElement('div');
+                div.className = 'flex items-start space-x-2 text-sm';
+                div.innerHTML = `<i class="fas fa-eye text-yellow-400 mt-1"></i><span>${symptom}</span>`;
+                watchContainer.appendChild(div);
+            });
+            
+            symptoms.seekHelp.forEach(symptom => {
+                const div = document.createElement('div');
+                div.className = 'flex items-start space-x-2 text-sm';
+                div.innerHTML = `<i class="fas fa-phone-alt text-orange-400 mt-1"></i><span>${symptom}</span>`;
+                seekHelpContainer.appendChild(div);
+            });
+            
+            symptoms.emergency.forEach(symptom => {
+                const div = document.createElement('div');
+                div.className = 'flex items-start space-x-2 text-sm';
+                div.innerHTML = `<i class="fas fa-exclamation-triangle text-red-400 mt-1"></i><span>${symptom}</span>`;
+                emergencyContainer.appendChild(div);
+            });
+        }
+
+        function displayIndoorTips(indoor) {
+            document.getElementById('ventilation-advice').textContent = indoor.ventilation;
+            document.getElementById('air-purifier-advice').textContent = indoor.airPurifier ? 'Recommended' : 'Not necessary';
+            
+            const plantsContainer = document.getElementById('recommended-plants');
+            plantsContainer.innerHTML = '';
+            indoor.plants.forEach(plant => {
+                const span = document.createElement('span');
+                span.className = 'inline-block bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded text-xs mr-2 mb-2';
+                span.textContent = plant;
+                plantsContainer.appendChild(span);
+            });
+            
+            const activitiesContainer = document.getElementById('indoor-activities');
+            activitiesContainer.innerHTML = '';
+            indoor.activities.forEach(activity => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center space-x-2 text-sm mb-1';
+                div.innerHTML = `<i class="fas fa-circle text-purple-400 text-xs"></i><span>${activity}</span>`;
+                activitiesContainer.appendChild(div);
+            });
+        }
+
+        function loadFallbackAQIData() {
+            document.getElementById('current-aqi-value').textContent = '112';
+            document.getElementById('current-aqi-category').textContent = 'Moderate';
+            document.getElementById('current-aqi-circle').style.backgroundColor = '#ffff00';
+            
+            document.getElementById('current-pm25').textContent = '39.2 μg/m³';
+            document.getElementById('current-pm10').textContent = '72.8 μg/m³';
+            document.getElementById('current-no2').textContent = '47.0 μg/m³';
+            
+            document.getElementById('current-temp').textContent = '28.5 °C';
+            document.getElementById('current-humidity').textContent = '65 %';
+            document.getElementById('current-wind').textContent = '5.2 km/h';
+        }
+
+        function generateFallbackAdvisory() {
+            const fallbackAdvisory = {
+                riskScore: 5.5,
+                riskLevel: 'High',
+                maskRecommendation: { required: true },
+                outdoorActivities: { outdoor: 'Limited', exercise: 'Light only' },
+                generalRecommendations: [
+                    'Limit outdoor activities during peak hours',
+                    'Use air purifiers indoors',
+                    'Stay hydrated and monitor symptoms'
+                ],
+                protectiveMeasures: [
+                    'Wear N95 masks when outdoors',
+                    'Keep windows closed',
+                    'Use HEPA air filtration'
+                ],
+                healthEffects: {
+                    shortTerm: ['Eye irritation', 'Coughing', 'Shortness of breath'],
+                    longTerm: ['Reduced lung function', 'Cardiovascular issues'],
+                    severity: 'Moderate'
+                },
+                symptoms: {
+                    watchFor: ['Persistent cough', 'Eye irritation'],
+                    seekHelp: ['Chest tightness', 'Difficulty breathing'],
+                    emergency: ['Severe breathing problems', 'Chest pain']
+                },
+                indoorAirQuality: {
+                    ventilation: 'Keep windows closed, use mechanical ventilation',
+                    airPurifier: true,
+                    plants: ['Snake Plant', 'Peace Lily', 'Spider Plant'],
+                    activities: ['Run air purifiers continuously', 'Avoid aerosols']
+                }
+            };
+            
+            displayHealthAdvisory(fallbackAdvisory);
+        }
+    </script>
+</body>
+</html>

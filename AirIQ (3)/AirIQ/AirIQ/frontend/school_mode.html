@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Mode - AirIQ Smart City</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="bg-black/20 backdrop-blur-lg border-b border-purple-500/20">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-cyan-400 to-purple-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-wind text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">AirIQ</h1>
+                        <p class="text-sm text-gray-300">Smart City Air Quality Intelligence</p>
+                    </div>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Dashboard</a>
+                    <a href="realtime.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Real-Time</a>
+                    <a href="prediction.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Predictions</a>
+                    <a href="map.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Map</a>
+                    <a href="digital_twin.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Digital Twin</a>
+                    <a href="health.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Health</a>
+                    <a href="school_mode.html" class="text-cyan-400 font-semibold">School Mode</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h2 class="text-4xl font-bold mb-4 bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                <i class="fas fa-school text-cyan-400 mr-3"></i>
+                Smart School Mode
+            </h2>
+            <p class="text-gray-300 text-lg">Real-time air quality monitoring for educational institutions</p>
+        </div>
+
+        <!-- School Zone Status -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">
+                    <i class="fas fa-building text-blue-400 mr-2"></i>
+                    Devanahalli Primary School
+                </h3>
+                <div class="space-y-4">
+                    <div class="text-center mb-6">
+                        <div id="school1-aqi-circle" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-white font-bold text-xl mb-2">
+                            <span id="school1-aqi">--</span>
+                        </div>
+                        <p class="text-sm text-gray-300">Current AQI</p>
+                        <p id="school1-category" class="font-semibold text-lg">Loading...</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center p-3 bg-gray-700/30 rounded-lg">
+                            <div id="school1-outdoor-icon" class="text-2xl mb-2">🟡</div>
+                            <p class="text-sm text-gray-300">Outdoor Activities</p>
+                            <p id="school1-outdoor-status" class="font-semibold">Checking...</p>
+                        </div>
+                        <div class="text-center p-3 bg-gray-700/30 rounded-lg">
+                            <div id="school1-sports-icon" class="text-2xl mb-2">⚽</div>
+                            <p class="text-sm text-gray-300">Sports Events</p>
+                            <p id="school1-sports-status" class="font-semibold">Checking...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h4 class="font-semibold mb-2 text-yellow-400">Current Alerts</h4>
+                        <div id="school1-alerts" class="space-y-2">
+                            <!-- Alerts will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">
+                    <i class="fas fa-graduation-cap text-green-400 mr-2"></i>
+                    Devanahalli High School
+                </h3>
+                <div class="space-y-4">
+                    <div class="text-center mb-6">
+                        <div id="school2-aqi-circle" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-white font-bold text-xl mb-2">
+                            <span id="school2-aqi">--</span>
+                        </div>
+                        <p class="text-sm text-gray-300">Current AQI</p>
+                        <p id="school2-category" class="font-semibold text-lg">Loading...</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center p-3 bg-gray-700/30 rounded-lg">
+                            <div id="school2-outdoor-icon" class="text-2xl mb-2">🟡</div>
+                            <p class="text-sm text-gray-300">Outdoor Activities</p>
+                            <p id="school2-outdoor-status" class="font-semibold">Checking...</p>
+                        </div>
+                        <div class="text-center p-3 bg-gray-700/30 rounded-lg">
+                            <div id="school2-sports-icon" class="text-2xl mb-2">🏃</div>
+                            <p class="text-sm text-gray-300">Sports Events</p>
+                            <p id="school2-sports-status" class="font-semibold">Checking...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h4 class="font-semibold mb-2 text-yellow-400">Current Alerts</h4>
+                        <div id="school2-alerts" class="space-y-2">
+                            <!-- Alerts will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ventilation Recommendations -->
+        <div class="mb-8">
+            <div class="bg-gradient-to-r from-blue-500/20 to-cyan-500/20 backdrop-blur-lg rounded-2xl border border-blue-500/40 p-6">
+                <h3 class="text-xl font-bold mb-6">
+                    <i class="fas fa-fan text-blue-400 mr-2"></i>
+                    Ventilation Recommendations
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-semibold mb-3 text-blue-400">Primary School</h4>
+                        <div id="school1-ventilation" class="space-y-2">
+                            <!-- Ventilation advice will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-3 text-green-400">High School</h4>
+                        <div id="school2-ventilation" class="space-y-2">
+                            <!-- Ventilation advice will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Schedule Recommendations -->
+        <div class="mb-8">
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">
+                    <i class="fas fa-calendar-alt text-purple-400 mr-2"></i>
+                    Daily Schedule Recommendations
+                </h3>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="space-y-4">
+                        <h4 class="font-semibold text-green-400">Morning (8:00 - 12:00)</h4>
+                        <div id="morning-schedule" class="space-y-2">
+                            <!-- Schedule will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="font-semibold text-yellow-400">Afternoon (12:00 - 16:00)</h4>
+                        <div id="afternoon-schedule" class="space-y-2">
+                            <!-- Schedule will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="font-semibold text-orange-400">Evening (16:00 - 18:00)</h4>
+                        <div id="evening-schedule" class="space-y-2">
+                            <!-- Schedule will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Monitoring -->
+        <div class="mb-8">
+            <div class="bg-gradient-to-r from-red-500/20 to-pink-500/20 backdrop-blur-lg rounded-2xl border border-red-500/40 p-6">
+                <h3 class="text-xl font-bold mb-6">
+                    <i class="fas fa-heartbeat text-red-400 mr-2"></i>
+                    Student Health Monitoring
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <h4 class="font-semibold mb-3 text-yellow-400">Watch For Symptoms</h4>
+                        <div id="watch-symptoms" class="space-y-2">
+                            <!-- Symptoms will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-3 text-orange-400">Immediate Action</h4>
+                        <div id="immediate-actions" class="space-y-2">
+                            <!-- Actions will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-3 text-red-400">Emergency Protocol</h4>
+                        <div id="emergency-protocol" class="space-y-2">
+                            <!-- Protocol will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Communication Center -->
+        <div class="mb-8">
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">
+                    <i class="fas fa-bullhorn text-purple-400 mr-2"></i>
+                    Communication Center
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-semibold mb-4 text-blue-400">Parent Notifications</h4>
+                        <div class="space-y-3">
+                            <button id="send-parent-alert" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-3 rounded-lg transition-colors">
+                                <i class="fas fa-envelope mr-2"></i>Send Air Quality Alert
+                            </button>
+                            <button id="send-schedule-update" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-lg transition-colors">
+                                <i class="fas fa-calendar mr-2"></i>Send Schedule Update
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-4 text-green-400">Staff Notifications</h4>
+                        <div class="space-y-3">
+                            <button id="send-staff-alert" class="w-full bg-orange-500 hover:bg-orange-600 text-white px-4 py-3 rounded-lg transition-colors">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>Send Safety Alert
+                            </button>
+                            <button id="send-ventilation-update" class="w-full bg-purple-500 hover:bg-purple-600 text-white px-4 py-3 rounded-lg transition-colors">
+                                <i class="fas fa-fan mr-2"></i>Update Ventilation Protocol
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auto-refresh indicator -->
+        <div class="text-center">
+            <div class="inline-flex items-center space-x-2 text-gray-400">
+                <i class="fas fa-sync-alt animate-spin"></i>
+                <span>Auto-refreshing every 30 seconds</span>
+            </div>
+        </div>
+    </main>
+
+    <script src="static/js/api.js"></script>
+    <script>
+        let refreshInterval;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSchoolData();
+            setupEventListeners();
+            startAutoRefresh();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('send-parent-alert').addEventListener('click', () => sendNotification('parent'));
+            document.getElementById('send-schedule-update').addEventListener('click', () => sendNotification('schedule'));
+            document.getElementById('send-staff-alert').addEventListener('click', () => sendNotification('staff'));
+            document.getElementById('send-ventilation-update').addEventListener('click', () => sendNotification('ventilation'));
+        }
+
+        function startAutoRefresh() {
+            refreshInterval = setInterval(loadSchoolData, 30000); // Refresh every 30 seconds
+        }
+
+        async function loadSchoolData() {
+            try {
+                const data = await AirIQAPI.getSchoolModeData();
+                updateSchoolDisplay(data);
+            } catch (error) {
+                console.error('Error loading school data:', error);
+                loadFallbackSchoolData();
+            }
+        }
+
+        function updateSchoolDisplay(data) {
+            const zones = Object.keys(data.school_zones);
+            
+            zones.forEach((zone, index) => {
+                const schoolNum = index + 1;
+                const zoneData = data.school_zones[zone];
+                
+                // Update AQI display
+                document.getElementById(`school${schoolNum}-aqi`).textContent = zoneData.aqi;
+                document.getElementById(`school${schoolNum}-category`).textContent = getAQICategory(zoneData.aqi);
+                
+                const aqiCircle = document.getElementById(`school${schoolNum}-aqi-circle`);
+                aqiCircle.style.backgroundColor = getAQIColor(zoneData.aqi);
+                
+                // Update activity status
+                updateActivityStatus(schoolNum, zoneData);
+                
+                // Update alerts
+                updateAlerts(schoolNum, zoneData.alerts);
+                
+                // Update ventilation advice
+                updateVentilationAdvice(schoolNum, zoneData.ventilation_advice);
+            });
+            
+            // Update schedule recommendations
+            updateScheduleRecommendations(data);
+            
+            // Update health monitoring
+            updateHealthMonitoring(data);
+        }
+
+        function updateActivityStatus(schoolNum, zoneData) {
+            const outdoorStatus = document.getElementById(`school${schoolNum}-outdoor-status`);
+            const sportsStatus = document.getElementById(`school${schoolNum}-sports-status`);
+            const outdoorIcon = document.getElementById(`school${schoolNum}-outdoor-icon`);
+            const sportsIcon = document.getElementById(`school${schoolNum}-sports-icon`);
+            
+            if (zoneData.outdoor_safe) {
+                outdoorStatus.textContent = 'Safe';
+                outdoorStatus.className = 'font-semibold text-green-400';
+                outdoorIcon.textContent = '✅';
+            } else {
+                outdoorStatus.textContent = 'Limited';
+                outdoorStatus.className = 'font-semibold text-yellow-400';
+                outdoorIcon.textContent = '⚠️';
+            }
+            
+            if (zoneData.sports_allowed) {
+                sportsStatus.textContent = 'Allowed';
+                sportsStatus.className = 'font-semibold text-green-400';
+                sportsIcon.textContent = '✅';
+            } else {
+                sportsStatus.textContent = 'Cancelled';
+                sportsStatus.className = 'font-semibold text-red-400';
+                sportsIcon.textContent = '❌';
+            }
+        }
+
+        function updateAlerts(schoolNum, alerts) {
+            const alertsContainer = document.getElementById(`school${schoolNum}-alerts`);
+            alertsContainer.innerHTML = '';
+            
+            alerts.forEach(alert => {
+                const div = document.createElement('div');
+                div.className = 'flex items-start space-x-2 p-2 bg-black/20 rounded text-sm';
+                
+                let iconClass = 'fas fa-info-circle text-blue-400';
+                if (alert.includes('✓')) iconClass = 'fas fa-check-circle text-green-400';
+                if (alert.includes('⚠')) iconClass = 'fas fa-exclamation-triangle text-yellow-400';
+                if (alert.includes('🚫')) iconClass = 'fas fa-times-circle text-red-400';
+                
+                div.innerHTML = `<i class="${iconClass} mt-1"></i><span>${alert}</span>`;
+                alertsContainer.appendChild(div);
+            });
+        }
+
+        function updateVentilationAdvice(schoolNum, advice) {
+            const ventilationContainer = document.getElementById(`school${schoolNum}-ventilation`);
+            ventilationContainer.innerHTML = '';
+            
+            const div = document.createElement('div');
+            div.className = 'p-3 bg-blue-500/10 rounded-lg';
+            div.innerHTML = `
+                <div class="flex items-start space-x-2">
+                    <i class="fas fa-fan text-blue-400 mt-1"></i>
+                    <span class="text-sm">${advice}</span>
+                </div>
+            `;
+            ventilationContainer.appendChild(div);
+        }
+
+        function updateScheduleRecommendations(data) {
+            const schedules = {
+                morning: [
+                    '✅ Regular classes (good air quality)',
+                    '⚠️ Monitor sensitive students',
+                    '🌬️ Open windows for ventilation'
+                ],
+                afternoon: [
+                    '⚠️ Limited outdoor activities',
+                    '🏃 Indoor PE classes recommended',
+                    '🚪 Keep doors/windows closed'
+                ],
+                evening: [
+                    '❌ Cancel outdoor sports',
+                    '🏠 Early dismissal if AQI worsens',
+                    '😷 Masks required for outdoor movement'
+                ]
+            };
+            
+            Object.keys(schedules).forEach(period => {
+                const container = document.getElementById(`${period}-schedule`);
+                container.innerHTML = '';
+                
+                schedules[period].forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-start space-x-2 p-2 bg-black/20 rounded text-sm';
+                    div.innerHTML = `<span>${item}</span>`;
+                    container.appendChild(div);
+                });
+            });
+        }
+
+        function updateHealthMonitoring(data) {
+            const symptoms = [
+                'Persistent cough',
+                'Eye irritation',
+                'Shortness of breath',
+                'Chest tightness'
+            ];
+            
+            const actions = [
+                'Move student indoors',
+                'Provide water',
+                'Contact school nurse',
+                'Monitor breathing'
+            ];
+            
+            const emergency = [
+                'Call emergency services',
+                'Contact parents immediately',
+                'Administer first aid',
+                'Document incident'
+            ];
+            
+            updateHealthSection('watch-symptoms', symptoms, 'fas fa-eye text-yellow-400');
+            updateHealthSection('immediate-actions', actions, 'fas fa-hand-paper text-orange-400');
+            updateHealthSection('emergency-protocol', emergency, 'fas fa-phone-alt text-red-400');
+        }
+
+        function updateHealthSection(containerId, items, iconClass) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'flex items-start space-x-2 p-2 bg-black/20 rounded text-sm';
+                div.innerHTML = `<i class="${iconClass} mt-1"></i><span>${item}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        function sendNotification(type) {
+            const messages = {
+                parent: 'Air quality alert sent to all parents',
+                schedule: 'Schedule update sent to parents',
+                staff: 'Safety alert sent to all staff members',
+                ventilation: 'Ventilation protocol update sent to maintenance team'
+            };
+            
+            showNotification(messages[type], 'success');
+        }
+
+        function loadFallbackSchoolData() {
+            const fallbackData = {
+                school_zones: {
+                    residential_area: {
+                        zone_name: 'Devanahalli Primary School',
+                        aqi: 85,
+                        outdoor_safe: true,
+                        sports_allowed: true,
+                        mask_required: false,
+                        ventilation_advice: 'Open windows for fresh air circulation',
+                        alerts: ['✓ Perfect conditions for all outdoor activities']
+                    },
+                    devanahalli_town: {
+                        zone_name: 'Devanahalli High School',
+                        aqi: 110,
+                        outdoor_safe: false,
+                        sports_allowed: false,
+                        mask_required: true,
+                        ventilation_advice: 'Keep windows closed, use air purifiers',
+                        alerts: ['⚠️ Limit outdoor activities for sensitive students', '⚠️ Consider postponing sports events']
+                    }
+                }
+            };
+            
+            updateSchoolDisplay(fallbackData);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCET Campus Digital Twin - AirIQ Smart City Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        // Ensure OrbitControls is available
+        if (typeof THREE === 'undefined') {
+            console.error('Three.js not loaded');
+        } else {
+            console.log('Three.js loaded successfully');
+        }
+        
+        // Check if OrbitControls is available
+        window.addEventListener('load', () => {
+            if (typeof THREE.OrbitControls === 'undefined') {
+                console.warn('OrbitControls not found, loading alternative...');
+                // Fallback: create a simple orbit controls implementation
+                THREE.OrbitControls = function(camera, domElement) {
+                    this.camera = camera;
+                    this.domElement = domElement;
+                    this.enableDamping = true;
+                    this.dampingFactor = 0.05;
+                    this.screenSpacePanning = false;
+                    this.minDistance = 50;
+                    this.maxDistance = 300;
+                    this.maxPolarAngle = Math.PI / 2.2;
+                    this.target = new THREE.Vector3(0, 0, 0);
+                    
+                    this.update = function() {
+                        // Basic update function
+                    };
+                };
+            } else {
+                console.log('OrbitControls loaded successfully');
+            }
+        });
+    </script>
+    <link rel="stylesheet" href="static/css/styles.css">
+    <link rel="stylesheet" href="static/css/chatbot.css">
+    <style>
+        #ncet-3d-container {
+            position: relative;
+            width: 100%;
+            height: 70vh;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 50%, #87CEEB 100%);
+        }
+        
+        .campus-panel {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.3) 0%, rgba(30, 60, 30, 0.3) 100%);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(34, 139, 34, 0.3);
+        }
+        
+        .building-card {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(30, 30, 60, 0.3) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .building-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(139, 92, 246, 0.5);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.2);
+        }
+        
+        .campus-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 1rem;
+            height: calc(100vh - 120px);
+        }
+        
+        @media (max-width: 1024px) {
+            .campus-grid {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-900 via-blue-900 to-green-900 min-h-screen text-white overflow-x-hidden">
+    <!-- Navigation -->
+    <nav class="bg-black/20 backdrop-blur-lg border-b border-green-500/20 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-green-400 to-blue-500 rounded-lg flex items-center justify-center glow-blue">
+                        <i class="fas fa-university text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent neon-text">NCET Campus Twin</h1>
+                        <p class="text-sm text-gray-300">Smart Campus Air Quality Intelligence</p>
+                    </div>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-gray-300 hover:text-green-400 transition-colors">Dashboard</a>
+                    <a href="realtime.html" class="text-gray-300 hover:text-green-400 transition-colors">Real-Time</a>
+                    <a href="prediction.html" class="text-gray-300 hover:text-green-400 transition-colors">Predictions</a>
+                    <a href="map.html" class="text-gray-300 hover:text-green-400 transition-colors">Map</a>
+                    <a href="digital_twin.html" class="text-gray-300 hover:text-green-400 transition-colors">Digital Twin</a>
+                    <a href="3d-digital-twin.html" class="text-gray-300 hover:text-green-400 transition-colors">3D Twin</a>
+                    <a href="ncet-campus-twin.html" class="text-green-400 font-semibold">NCET Campus</a>
+                    <a href="health.html" class="text-gray-300 hover:text-green-400 transition-colors">Health</a>
+                    <a href="school_mode.html" class="text-gray-300 hover:text-green-400 transition-colors">School Mode</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- Main Campus Command Center -->
+    <main class="container mx-auto px-6 py-6">
+        <div class="campus-grid">
+            <!-- 3D Campus Visualization Area -->
+            <div class="space-y-4">
+                <!-- Campus Status Bar -->
+                <div class="campus-panel rounded-xl p-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-6">
+                            <div class="flex items-center space-x-2">
+                                <div id="campus-connection-status" class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                                <span class="text-sm text-gray-300">Campus Live</span>
+                            </div>
+                            <div class="text-sm text-gray-300">
+                                <span>NCET Campus: </span>
+                                <span id="campus-avg-aqi" class="text-green-400 font-semibold">--</span>
+                            </div>
+                            <div class="text-sm text-gray-300">
+                                <span>Buildings: </span>
+                                <span id="total-buildings" class="text-blue-400 font-semibold">6</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <button id="campus-day-night-toggle" class="px-4 py-2 bg-gradient-to-r from-orange-500 to-yellow-500 rounded-lg text-sm font-semibold hover:from-orange-600 hover:to-yellow-600 transition-all">
+                                <i class="fas fa-sun mr-2"></i>Day Mode
+                            </button>
+                            <button id="campus-overview-toggle" class="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg text-sm font-semibold hover:from-green-600 hover:to-emerald-600 transition-all">
+                                <i class="fas fa-eye mr-2"></i>Overview
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3D Campus Scene Container -->
+                <div id="ncet-3d-container" class="border border-green-500/20">
+                    <div id="campus-loading-overlay" class="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
+                        <div class="text-center">
+                            <div class="loading-spinner mx-auto mb-4"></div>
+                            <p class="text-white">Loading NCET Campus Model...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Campus Information Panel -->
+                <div id="campus-info-panel" class="campus-panel rounded-xl p-6 hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-green-400">Building Information</h3>
+                        <button id="close-campus-panel" class="text-gray-400 hover:text-white">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div id="campus-details" class="space-y-4">
+                        <!-- Building details will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Campus Control Panel -->
+            <div class="space-y-4">
+                <!-- Campus Simulation Controls -->
+                <div class="campus-panel rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-4 text-green-400">
+                        <i class="fas fa-sliders-h mr-2"></i>Campus Simulation
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Campus Traffic</label>
+                            <input type="range" id="campus-traffic-slider" class="simulation-slider w-full" min="0" max="100" value="40">
+                            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                <span>Low</span>
+                                <span id="campus-traffic-value" class="text-green-400 font-semibold">40%</span>
+                                <span>High</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Construction Activity</label>
+                            <input type="range" id="campus-construction-slider" class="simulation-slider w-full" min="0" max="100" value="20">
+                            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                <span>None</span>
+                                <span id="campus-construction-value" class="text-orange-400 font-semibold">20%</span>
+                                <span>Heavy</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Wind Speed</label>
+                            <input type="range" id="campus-wind-slider" class="simulation-slider w-full" min="0" max="100" value="50">
+                            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                <span>Calm</span>
+                                <span id="campus-wind-value" class="text-cyan-400 font-semibold">50%</span>
+                                <span>Strong</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Green Cover</label>
+                            <input type="range" id="campus-green-slider" class="simulation-slider w-full" min="0" max="100" value="75">
+                            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                <span>Low</span>
+                                <span id="campus-green-value" class="text-emerald-400 font-semibold">75%</span>
+                                <span>High</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="reset-campus-simulation" class="w-full mt-6 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white py-2 px-4 rounded-lg transition-all">
+                        <i class="fas fa-undo mr-2"></i>Reset Campus
+                    </button>
+                </div>
+
+                <!-- Campus Building Metrics -->
+                <div class="campus-panel rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-4 text-green-400">
+                        <i class="fas fa-building mr-2"></i>Building Status
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-red-500/10 rounded-lg border border-red-500/20">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-exclamation-triangle text-red-400"></i>
+                                <span class="text-sm">High Pollution</span>
+                            </div>
+                            <span id="campus-high-pollution-count" class="text-red-400 font-bold">--</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-yellow-500/10 rounded-lg border border-yellow-500/20">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-eye text-yellow-400"></i>
+                                <span class="text-sm">Moderate Levels</span>
+                            </div>
+                            <span id="campus-moderate-pollution-count" class="text-yellow-400 font-bold">--</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-green-500/10 rounded-lg border border-green-500/20">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check-circle text-green-400"></i>
+                                <span class="text-sm">Good Air Quality</span>
+                            </div>
+                            <span id="campus-good-pollution-count" class="text-green-400 font-bold">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Campus Building List -->
+                <div class="campus-panel rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-4 text-green-400">
+                        <i class="fas fa-list mr-2"></i>Campus Buildings
+                    </h3>
+                    
+                    <div id="campus-buildings-list" class="space-y-3">
+                        <!-- Building cards will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Quick Campus Actions -->
+                <div class="campus-panel rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-4 text-green-400">
+                        <i class="fas fa-bolt mr-2"></i>Quick Actions
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <button id="focus-academic" class="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white py-2 px-4 rounded-lg transition-all text-sm">
+                            <i class="fas fa-graduation-cap mr-2"></i>Academic Blocks
+                        </button>
+                        
+                        <button id="focus-hostel" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white py-2 px-4 rounded-lg transition-all text-sm">
+                            <i class="fas fa-bed mr-2"></i>Student Hostel
+                        </button>
+                        
+                        <button id="focus-sports" class="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white py-2 px-4 rounded-lg transition-all text-sm">
+                            <i class="fas fa-running mr-2"></i>Sports Ground
+                        </button>
+                        
+                        <button id="campus-air-quality-report" class="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white py-2 px-4 rounded-lg transition-all text-sm">
+                            <i class="fas fa-file-alt mr-2"></i>Generate Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- Scripts -->
+    <script src="static/js/api.js"></script>
+    <script src="static/js/ncet_3d_scene.js"></script>
+    <script src="static/js/campus_buildings.js"></script>
+    <script src="static/js/dust_particles.js"></script>
+    <script src="static/js/ncet_simulation_controls.js"></script>
+    <script src="static/js/chatbot.js"></script>
+    
+    <script>
+        // Initialize NCET Campus Digital Twin
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM Content Loaded - Starting NCET Campus Twin...');
+            
+            // Add debugging information
+            console.log('Available modules:');
+            console.log('- THREE:', typeof THREE !== 'undefined' ? 'Available' : 'Missing');
+            console.log('- NCET3DScene:', typeof NCET3DScene !== 'undefined' ? 'Available' : 'Missing');
+            console.log('- CampusBuildings:', typeof CampusBuildings !== 'undefined' ? 'Available' : 'Missing');
+            console.log('- DustParticles:', typeof DustParticles !== 'undefined' ? 'Available' : 'Missing');
+            console.log('- NCETSimulationControls:', typeof NCETSimulationControls !== 'undefined' ? 'Available' : 'Missing');
+            
+            // Initialize with delay to ensure all scripts are loaded
+            setTimeout(() => {
+                initializeCampusTwin();
+                setupCampusControlEvents();
+                startCampusDataUpdates();
+            }, 1000);
+        });
+
+        function initializeCampusTwin() {
+            console.log('Starting NCET Campus Twin initialization...');
+            
+            // Initialize campus buildings data first
+            if (typeof CampusBuildings !== 'undefined') {
+                CampusBuildings.init();
+                console.log('Campus Buildings initialized');
+            } else {
+                console.error('CampusBuildings not loaded');
+            }
+            
+            // Initialize the 3D campus scene
+            if (typeof NCET3DScene !== 'undefined') {
+                try {
+                    NCET3DScene.init('ncet-3d-container');
+                    console.log('NCET 3D Scene initialized');
+                } catch (error) {
+                    console.error('Error initializing NCET 3D Scene:', error);
+                    createFallback3DScene();
+                }
+                
+                // Hide loading overlay after scene loads
+                setTimeout(() => {
+                    const loadingOverlay = document.getElementById('campus-loading-overlay');
+                    if (loadingOverlay) {
+                        loadingOverlay.style.display = 'none';
+                        console.log('Loading overlay hidden');
+                    }
+                }, 3000);
+            } else {
+                console.error('NCET3DScene not loaded - creating fallback');
+                createFallback3DScene();
+            }
+            
+            // Initialize simulation controls
+            if (typeof NCETSimulationControls !== 'undefined') {
+                setTimeout(() => {
+                    NCETSimulationControls.init();
+                    console.log('NCET Simulation Controls initialized');
+                }, 1500);
+            } else {
+                console.error('NCETSimulationControls not loaded');
+            }
+            
+            // Update buildings list
+            setTimeout(() => {
+                updateCampusBuildingsList();
+            }, 1000);
+            
+            // Update timestamp
+            updateCampusTimestamp();
+            setInterval(updateCampusTimestamp, 1000);
+            
+            console.log('NCET Campus Twin initialization complete');
+        }
+
+        function setupCampusControlEvents() {
+            // Campus simulation sliders
+            const sliders = ['traffic', 'construction', 'wind', 'green'];
+            sliders.forEach(type => {
+                const slider = document.getElementById(`campus-${type}-slider`);
+                const valueDisplay = document.getElementById(`campus-${type}-value`);
+                
+                if (slider && valueDisplay) {
+                    slider.addEventListener('input', function() {
+                        valueDisplay.textContent = `${this.value}%`;
+                        updateCampusSimulation(type, this.value);
+                    });
+                }
+            });
+
+            // Reset button
+            const resetBtn = document.getElementById('reset-campus-simulation');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', resetCampusSimulation);
+            }
+
+            // Toggle buttons
+            const dayNightBtn = document.getElementById('campus-day-night-toggle');
+            if (dayNightBtn) {
+                dayNightBtn.addEventListener('click', toggleCampusDayNight);
+            }
+
+            const overviewBtn = document.getElementById('campus-overview-toggle');
+            if (overviewBtn) {
+                overviewBtn.addEventListener('click', toggleCampusOverview);
+            }
+
+            // Quick action buttons
+            const focusButtons = {
+                'focus-academic': 'academic',
+                'focus-hostel': 'residential',
+                'focus-sports': 'sports'
+            };
+
+            Object.keys(focusButtons).forEach(buttonId => {
+                const btn = document.getElementById(buttonId);
+                if (btn) {
+                    btn.addEventListener('click', () => focusCampusBuilding(focusButtons[buttonId]));
+                }
+            });
+
+            // Report generation
+            const reportBtn = document.getElementById('campus-air-quality-report');
+            if (reportBtn) {
+                reportBtn.addEventListener('click', generateCampusReport);
+            }
+
+            // Panel close
+            const closeBtn = document.getElementById('close-campus-panel');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', closeCampusPanel);
+            }
+        }
+
+        function updateCampusTimestamp() {
+            // This would typically update a timestamp display
+            // For now, we'll just ensure the system is running
+        }
+
+        function startCampusDataUpdates() {
+            // Update campus data every 15 seconds
+            updateCampusData();
+            setInterval(updateCampusData, 15000);
+        }
+
+        function updateCampusData() {
+            try {
+                if (typeof CampusBuildings !== 'undefined') {
+                    const stats = CampusBuildings.getCampusStatistics();
+                    
+                    // Update campus average AQI
+                    const avgAQIElement = document.getElementById('campus-avg-aqi');
+                    if (avgAQIElement) {
+                        avgAQIElement.textContent = stats.averageAQI || '85';
+                    }
+                    
+                    // Update building counts
+                    const buildings = CampusBuildings.getAllBuildingsData();
+                    const buildingValues = Object.values(buildings);
+                    
+                    const highCount = buildingValues.filter(b => b.currentAQI > 150).length;
+                    const moderateCount = buildingValues.filter(b => b.currentAQI > 100 && b.currentAQI <= 150).length;
+                    const goodCount = buildingValues.filter(b => b.currentAQI <= 100).length;
+                    
+                    const highElement = document.getElementById('campus-high-pollution-count');
+                    const moderateElement = document.getElementById('campus-moderate-pollution-count');
+                    const goodElement = document.getElementById('campus-good-pollution-count');
+                    
+                    if (highElement) highElement.textContent = highCount;
+                    if (moderateElement) moderateElement.textContent = moderateCount;
+                    if (goodElement) goodElement.textContent = goodCount;
+                    
+                    // Update buildings list
+                    updateCampusBuildingsList();
+                } else {
+                    // Fallback data
+                    console.log('Using fallback campus data');
+                    const avgAQIElement = document.getElementById('campus-avg-aqi');
+                    if (avgAQIElement) avgAQIElement.textContent = '85';
+                    
+                    const highElement = document.getElementById('campus-high-pollution-count');
+                    const moderateElement = document.getElementById('campus-moderate-pollution-count');
+                    const goodElement = document.getElementById('campus-good-pollution-count');
+                    
+                    if (highElement) highElement.textContent = '1';
+                    if (moderateElement) moderateElement.textContent = '3';
+                    if (goodElement) goodElement.textContent = '2';
+                }
+            } catch (error) {
+                console.error('Error updating campus data:', error);
+            }
+        }
+
+        function updateCampusBuildingsList() {
+            const listContainer = document.getElementById('campus-buildings-list');
+            if (!listContainer) return;
+            
+            try {
+                if (typeof CampusBuildings !== 'undefined') {
+                    const buildings = CampusBuildings.getAllBuildingsData();
+                    listContainer.innerHTML = '';
+                    
+                    Object.keys(buildings).forEach(buildingId => {
+                        const building = buildings[buildingId];
+                        const buildingCard = createBuildingCard(buildingId, building);
+                        listContainer.appendChild(buildingCard);
+                    });
+                } else {
+                    // Fallback building list
+                    console.log('Using fallback building list');
+                    listContainer.innerHTML = '';
+                    
+                    const fallbackBuildings = [
+                        { id: 'academic_block', name: 'Main Academic Block', type: 'academic', aqi: 85 },
+                        { id: 'management_block', name: 'Management Block', type: 'academic', aqi: 75 },
+                        { id: 'admission_block', name: 'Admission Block', type: 'administrative', aqi: 90 },
+                        { id: 'hostel', name: 'Student Hostel', type: 'residential', aqi: 95 },
+                        { id: 'sports_ground', name: 'Sports Ground', type: 'sports', aqi: 65 },
+                        { id: 'security_post', name: 'Security Post', type: 'security', aqi: 100 }
+                    ];
+                    
+                    fallbackBuildings.forEach(building => {
+                        const buildingCard = createFallbackBuildingCard(building);
+                        listContainer.appendChild(buildingCard);
+                    });
+                }
+            } catch (error) {
+                console.error('Error updating buildings list:', error);
+            }
+        }
+
+        function createFallbackBuildingCard(building) {
+            const card = document.createElement('div');
+            card.className = 'building-card rounded-lg p-3 cursor-pointer';
+            card.onclick = () => showFallbackBuildingInfo(building);
+            
+            const aqiColor = getAQIColorClass(building.aqi);
+            
+            card.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-3 h-3 rounded-full bg-${aqiColor}-400"></div>
+                        <div>
+                            <div class="font-semibold text-sm">${building.name}</div>
+                            <div class="text-xs text-gray-400">${building.type.charAt(0).toUpperCase() + building.type.slice(1)}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-${aqiColor}-400">${building.aqi}</div>
+                        <div class="text-xs text-gray-400">AQI</div>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function showFallbackBuildingInfo(building) {
+            const panel = document.getElementById('campus-info-panel');
+            const details = document.getElementById('campus-details');
+            
+            if (panel && details) {
+                details.innerHTML = `
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-blue-500/10 p-3 rounded-lg border border-blue-500/20">
+                            <div class="text-sm text-gray-300">Building</div>
+                            <div class="text-lg font-bold text-blue-400">${building.name}</div>
+                        </div>
+                        <div class="bg-${getAQIColorClass(building.aqi)}-500/10 p-3 rounded-lg border border-${getAQIColorClass(building.aqi)}-500/20">
+                            <div class="text-sm text-gray-300">Current AQI</div>
+                            <div class="text-lg font-bold text-${getAQIColorClass(building.aqi)}-400">${building.aqi}</div>
+                        </div>
+                        <div class="bg-purple-500/10 p-3 rounded-lg border border-purple-500/20">
+                            <div class="text-sm text-gray-300">PM2.5</div>
+                            <div class="text-lg font-bold text-purple-400">${Math.round(building.aqi * 0.4)} µg/m³</div>
+                        </div>
+                        <div class="bg-green-500/10 p-3 rounded-lg border border-green-500/20">
+                            <div class="text-sm text-gray-300">Type</div>
+                            <div class="text-lg font-bold text-green-400">${building.type.charAt(0).toUpperCase() + building.type.slice(1)}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h4 class="font-bold text-green-400 mb-2">Status</h4>
+                        <p class="text-sm text-gray-300">Building data loaded successfully. 3D visualization initializing...</p>
+                    </div>
+                `;
+                
+                panel.classList.remove('hidden');
+            }
+        }
+
+        function createBuildingCard(buildingId, building) {
+            const card = document.createElement('div');
+            card.className = 'building-card rounded-lg p-3 cursor-pointer';
+            card.onclick = () => selectCampusBuilding(buildingId);
+            
+            const aqiColor = getAQIColorClass(building.currentAQI);
+            
+            card.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-3 h-3 rounded-full bg-${aqiColor}-400"></div>
+                        <div>
+                            <div class="font-semibold text-sm">${building.name}</div>
+                            <div class="text-xs text-gray-400">${building.type.charAt(0).toUpperCase() + building.type.slice(1)}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-${aqiColor}-400">${building.currentAQI}</div>
+                        <div class="text-xs text-gray-400">AQI</div>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function getAQIColorClass(aqi) {
+            if (aqi <= 50) return 'green';
+            if (aqi <= 100) return 'yellow';
+            if (aqi <= 150) return 'orange';
+            return 'red';
+        }
+
+        function updateCampusSimulation(type, value) {
+            if (typeof CampusBuildings !== 'undefined') {
+                const factors = {
+                    traffic: type === 'traffic' ? parseInt(value) : 40,
+                    industrial: type === 'construction' ? parseInt(value) : 20,
+                    wind: type === 'wind' ? parseInt(value) : 50,
+                    green: type === 'green' ? parseInt(value) : 75
+                };
+                
+                CampusBuildings.updateAllBuildings(factors);
+            }
+        }
+
+        function resetCampusSimulation() {
+            // Reset all sliders to default values
+            document.getElementById('campus-traffic-slider').value = 40;
+            document.getElementById('campus-construction-slider').value = 20;
+            document.getElementById('campus-wind-slider').value = 50;
+            document.getElementById('campus-green-slider').value = 75;
+            
+            // Update displays
+            document.getElementById('campus-traffic-value').textContent = '40%';
+            document.getElementById('campus-construction-value').textContent = '20%';
+            document.getElementById('campus-wind-value').textContent = '50%';
+            document.getElementById('campus-green-value').textContent = '75%';
+            
+            // Reset simulation
+            if (typeof CampusBuildings !== 'undefined') {
+                CampusBuildings.updateAllBuildings({
+                    traffic: 40,
+                    industrial: 20,
+                    wind: 50,
+                    green: 75
+                });
+            }
+        }
+
+        function toggleCampusDayNight() {
+            const button = document.getElementById('campus-day-night-toggle');
+            const isDay = button.innerHTML.includes('Day Mode');
+            
+            if (isDay) {
+                button.innerHTML = '<i class="fas fa-moon mr-2"></i>Night Mode';
+                button.className = button.className.replace('from-orange-500 to-yellow-500', 'from-indigo-500 to-purple-500');
+            } else {
+                button.innerHTML = '<i class="fas fa-sun mr-2"></i>Day Mode';
+                button.className = button.className.replace('from-indigo-500 to-purple-500', 'from-orange-500 to-yellow-500');
+            }
+            
+            // Update 3D scene lighting if available
+            // This would be implemented in the 3D scene manager
+        }
+
+        function toggleCampusOverview() {
+            // Toggle between detailed and overview camera positions
+            if (typeof NCET3DScene !== 'undefined') {
+                // This would be implemented in the 3D scene manager
+                console.log('Toggling campus overview');
+            }
+        }
+
+        function focusCampusBuilding(buildingType) {
+            if (typeof CampusBuildings !== 'undefined') {
+                CampusBuildings.focusOnBuildingType(buildingType);
+            }
+        }
+
+        function selectCampusBuilding(buildingId) {
+            if (typeof CampusBuildings !== 'undefined' && typeof NCET3DScene !== 'undefined') {
+                const building = CampusBuildings.getBuildingData(buildingId);
+                if (building) {
+                    // Focus 3D camera on building
+                    NCET3DScene.focusOnBuilding(buildingId);
+                    
+                    // Show building information
+                    showCampusBuildingInfo(building);
+                }
+            }
+        }
+
+        function showCampusBuildingInfo(building) {
+            const panel = document.getElementById('campus-info-panel');
+            const details = document.getElementById('campus-details');
+            
+            if (panel && details) {
+                details.innerHTML = `
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-blue-500/10 p-3 rounded-lg border border-blue-500/20">
+                            <div class="text-sm text-gray-300">Building</div>
+                            <div class="text-lg font-bold text-blue-400">${building.name}</div>
+                        </div>
+                        <div class="bg-${getAQIColorClass(building.currentAQI)}-500/10 p-3 rounded-lg border border-${getAQIColorClass(building.currentAQI)}-500/20">
+                            <div class="text-sm text-gray-300">Current AQI</div>
+                            <div class="text-lg font-bold text-${getAQIColorClass(building.currentAQI)}-400">${building.currentAQI}</div>
+                        </div>
+                        <div class="bg-purple-500/10 p-3 rounded-lg border border-purple-500/20">
+                            <div class="text-sm text-gray-300">PM2.5</div>
+                            <div class="text-lg font-bold text-purple-400">${building.pm25} µg/m³</div>
+                        </div>
+                        <div class="bg-cyan-500/10 p-3 rounded-lg border border-cyan-500/20">
+                            <div class="text-sm text-gray-300">Capacity</div>
+                            <div class="text-lg font-bold text-cyan-400">${building.capacity}</div>
+                        </div>
+                        <div class="bg-green-500/10 p-3 rounded-lg border border-green-500/20">
+                            <div class="text-sm text-gray-300">Type</div>
+                            <div class="text-lg font-bold text-green-400">${building.type.charAt(0).toUpperCase() + building.type.slice(1)}</div>
+                        </div>
+                        <div class="bg-orange-500/10 p-3 rounded-lg border border-orange-500/20">
+                            <div class="text-sm text-gray-300">Health Risk</div>
+                            <div class="text-lg font-bold text-orange-400">${building.healthRisk}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h4 class="font-bold text-green-400 mb-2">Recommendations</h4>
+                        <ul class="text-sm text-gray-300 space-y-1">
+                            ${building.recommendations.map(rec => `<li>• ${rec}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+                
+                panel.classList.remove('hidden');
+            }
+        }
+
+        function closeCampusPanel() {
+            const panel = document.getElementById('campus-info-panel');
+            if (panel) {
+                panel.classList.add('hidden');
+            }
+        }
+
+        function generateCampusReport() {
+            if (typeof CampusBuildings !== 'undefined') {
+                const reportData = CampusBuildings.exportBuildingData();
+                
+                // Create and download report
+                const blob = new Blob([reportData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `NCET_Campus_Air_Quality_Report_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                // Show success message
+                alert('Campus air quality report generated and downloaded successfully!');
+            }
+        }
+
+        // Global function for building selection from 3D scene
+        window.showCampusBuildingInfo = showCampusBuildingInfo;
+
+        function createFallback3DScene() {
+            console.log('Creating fallback 3D scene...');
+            
+            const container = document.getElementById('ncet-3d-container');
+            if (!container || typeof THREE === 'undefined') {
+                console.error('Cannot create fallback scene - THREE.js not available');
+                showFallbackMessage();
+                return;
+            }
+            
+            try {
+                // Create basic scene
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x87CEEB);
+                
+                const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+                camera.position.set(100, 50, 100);
+                
+                const renderer = new THREE.WebGLRenderer({ antialias: true });
+                renderer.setSize(container.clientWidth, container.clientHeight);
+                container.appendChild(renderer.domElement);
+                
+                // Add basic lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(50, 100, 50);
+                scene.add(directionalLight);
+                
+                // Create simple campus buildings
+                const buildings = [
+                    { name: 'Academic Block', pos: [0, 10, 0], size: [30, 20, 15], color: 0x4a90e2 },
+                    { name: 'Management Block', pos: [-40, 7.5, 10], size: [20, 15, 12], color: 0x5cb85c },
+                    { name: 'Hostel', pos: [-25, 11, -30], size: [15, 22, 15], color: 0xd9534f },
+                    { name: 'Sports Ground', pos: [20, 4, 25], size: [25, 8, 10], color: 0x17a2b8 }
+                ];
+                
+                buildings.forEach(building => {
+                    const geometry = new THREE.BoxGeometry(...building.size);
+                    const material = new THREE.MeshLambertMaterial({ color: building.color });
+                    const mesh = new THREE.Mesh(geometry, material);
+                    mesh.position.set(...building.pos);
+                    mesh.userData = { name: building.name };
+                    scene.add(mesh);
+                });
+                
+                // Add ground
+                const groundGeometry = new THREE.PlaneGeometry(200, 200);
+                const groundMaterial = new THREE.MeshLambertMaterial({ color: 0x90EE90 });
+                const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+                ground.rotation.x = -Math.PI / 2;
+                scene.add(ground);
+                
+                // Simple animation
+                function animate() {
+                    requestAnimationFrame(animate);
+                    camera.position.x = Math.cos(Date.now() * 0.0005) * 100;
+                    camera.position.z = Math.sin(Date.now() * 0.0005) * 100;
+                    camera.lookAt(0, 0, 0);
+                    renderer.render(scene, camera);
+                }
+                
+                animate();
+                
+                // Hide loading overlay
+                setTimeout(() => {
+                    const loadingOverlay = document.getElementById('campus-loading-overlay');
+                    if (loadingOverlay) {
+                        loadingOverlay.style.display = 'none';
+                    }
+                }, 1000);
+                
+                console.log('Fallback 3D scene created successfully');
+                
+            } catch (error) {
+                console.error('Error creating fallback scene:', error);
+                showFallbackMessage();
+            }
+        }
+
+        function showFallbackMessage() {
+            const container = document.getElementById('ncet-3d-container');
+            if (container) {
+                container.innerHTML = `
+                    <div class="flex items-center justify-center h-full bg-gradient-to-br from-green-800 to-blue-800">
+                        <div class="text-center text-white p-8">
+                            <i class="fas fa-university text-6xl mb-4 text-green-400"></i>
+                            <h3 class="text-2xl font-bold mb-4">NCET Campus Digital Twin</h3>
+                            <p class="text-lg mb-4">3D visualization is loading...</p>
+                            <div class="grid grid-cols-2 gap-4 mt-6">
+                                <div class="bg-black/30 p-4 rounded-lg">
+                                    <h4 class="font-bold text-green-400">Academic Block</h4>
+                                    <p class="text-sm">AQI: 85</p>
+                                </div>
+                                <div class="bg-black/30 p-4 rounded-lg">
+                                    <h4 class="font-bold text-blue-400">Management Block</h4>
+                                    <p class="text-sm">AQI: 75</p>
+                                </div>
+                                <div class="bg-black/30 p-4 rounded-lg">
+                                    <h4 class="font-bold text-red-400">Student Hostel</h4>
+                                    <p class="text-sm">AQI: 95</p>
+                                </div>
+                                <div class="bg-black/30 p-4 rounded-lg">
+                                    <h4 class="font-bold text-cyan-400">Sports Ground</h4>
+                                    <p class="text-sm">AQI: 65</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

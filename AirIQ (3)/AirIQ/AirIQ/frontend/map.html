@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Map - AirIQ Smart City</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="static/css/styles.css">
+    <link rel="stylesheet" href="static/css/chatbot.css">
+    <style>
+        #map {
+            height: 70vh;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        
+        .zone-marker {
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .zone-popup {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            color: white;
+        }
+        
+        .legend {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            color: white;
+            font-size: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 4px 0;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+            border: 2px solid white;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="bg-black/30 backdrop-blur-lg border-b border-purple-500/20 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-gradient-to-r from-cyan-400 to-blue-500 p-2 rounded-lg">
+                        <i class="fas fa-map text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold">Interactive Map</h1>
+                        <p class="text-sm text-gray-400">Real-time pollution zones</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <div class="text-sm text-gray-400">Last Updated</div>
+                        <div id="last-update" class="text-sm font-semibold text-cyan-400">--:--:--</div>
+                    </div>
+                    <a href="index.html" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 px-4 py-2 rounded-lg transition-all">
+                        <i class="fas fa-home mr-2"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-8">
+        <!-- Map Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-black/30 backdrop-blur-lg rounded-xl p-4 border border-cyan-500/20">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-eye text-cyan-400"></i>
+                    <div>
+                        <div class="text-sm text-gray-400">View Mode</div>
+                        <select id="view-mode" class="bg-transparent text-white text-sm font-semibold">
+                            <option value="pollution">Pollution Zones</option>
+                            <option value="traffic">Traffic Density</option>
+                            <option value="health">Health Risk</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-black/30 backdrop-blur-lg rounded-xl p-4 border border-green-500/20">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-layer-group text-green-400"></i>
+                    <div>
+                        <div class="text-sm text-gray-400">Active Zones</div>
+                        <div id="active-zones" class="text-lg font-bold text-green-400">5</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-black/30 backdrop-blur-lg rounded-xl p-4 border border-orange-500/20">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-exclamation-triangle text-orange-400"></i>
+                    <div>
+                        <div class="text-sm text-gray-400">High Risk Zones</div>
+                        <div id="high-risk-zones" class="text-lg font-bold text-orange-400">2</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-black/30 backdrop-blur-lg rounded-xl p-4 border border-purple-500/20">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-wind text-purple-400"></i>
+                    <div>
+                        <div class="text-sm text-gray-400">Avg AQI</div>
+                        <div id="avg-aqi" class="text-lg font-bold text-purple-400">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Container -->
+        <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">Devanahalli Air Quality Map</h2>
+                <div class="flex items-center space-x-4">
+                    <button id="refresh-map" class="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 px-4 py-2 rounded-lg transition-all">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                    <button id="fullscreen-map" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 px-4 py-2 rounded-lg transition-all">
+                        <i class="fas fa-expand mr-2"></i>Fullscreen
+                    </button>
+                </div>
+            </div>
+            
+            <div id="map"></div>
+        </div>
+
+        <!-- Zone Details Panel -->
+        <div id="zone-details" class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6 hidden">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold">Zone Details</h3>
+                <button id="close-details" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="zone-info" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Zone details will be populated here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="static/js/api.js"></script>
+    <script src="static/js/map.js"></script>
+    <script src="static/js/chatbot.js"></script>
+    
+    <script>
+        // Initialize map when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeMap();
+            loadMapData();
+            setupMapControls();
+            startMapUpdates();
+        });
+
+        let map;
+        let zoneMarkers = [];
+        let currentViewMode = 'pollution';
+
+        function initializeMap() {
+            // Initialize Leaflet map centered on Devanahalli
+            map = L.map('map').setView([13.2475, 77.7139], 12);
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Add custom legend
+            addMapLegend();
+            
+            console.log('Map initialized');
+        }
+
+        function addMapLegend() {
+            const legend = L.control({ position: 'bottomright' });
+            
+            legend.onAdd = function(map) {
+                const div = L.DomUtil.create('div', 'legend');
+                div.innerHTML = `
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #10b981;"></div>
+                        <span>Good (0-50)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #f59e0b;"></div>
+                        <span>Moderate (51-100)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #f97316;"></div>
+                        <span>Unhealthy for Sensitive (101-150)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #ef4444;"></div>
+                        <span>Unhealthy (151-200)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #8b5cf6;"></div>
+                        <span>Very Unhealthy (201+)</span>
+                    </div>
+                `;
+                return div;
+            };
+            
+            legend.addTo(map);
+        }
+
+        async function loadMapData() {
+            try {
+                const data = await AirIQAPI.get('/realtime');
+                updateMapMarkers(data.zones);
+                updateMapStats(data);
+                updateTimestamp();
+            } catch (error) {
+                console.error('Error loading map data:', error);
+                loadFallbackMapData();
+            }
+        }
+
+        function updateMapMarkers(zones) {
+            // Clear existing markers
+            zoneMarkers.forEach(marker => map.removeLayer(marker));
+            zoneMarkers = [];
+
+            // Add new markers for each zone
+            Object.entries(zones).forEach(([zoneId, zoneData]) => {
+                const color = getAQIColor(zoneData.aqi);
+                const coordinates = zoneData.coordinates;
+                
+                if (coordinates && coordinates.lat && coordinates.lon) {
+                    const marker = L.circleMarker([coordinates.lat, coordinates.lon], {
+                        radius: 15,
+                        fillColor: color,
+                        color: '#ffffff',
+                        weight: 3,
+                        opacity: 1,
+                        fillOpacity: 0.8,
+                        className: 'zone-marker'
+                    }).addTo(map);
+
+                    // Add popup with zone information
+                    const popupContent = `
+                        <div class="zone-popup p-4">
+                            <h4 class="font-bold text-lg mb-2">${zoneData.zone_name}</h4>
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <div>
+                                    <span class="text-gray-300">AQI:</span>
+                                    <span class="font-bold" style="color: ${color}">${zoneData.aqi}</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-300">Category:</span>
+                                    <span class="font-bold">${zoneData.category}</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-300">PM2.5:</span>
+                                    <span class="font-bold text-cyan-400">${zoneData.pollutants.pm25} µg/m³</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-300">PM10:</span>
+                                    <span class="font-bold text-green-400">${zoneData.pollutants.pm10} µg/m³</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-300">Temp:</span>
+                                    <span class="font-bold text-orange-400">${zoneData.weather.temperature}°C</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-300">Wind:</span>
+                                    <span class="font-bold text-purple-400">${zoneData.weather.windSpeed} km/h</span>
+                                </div>
+                            </div>
+                            <button onclick="showZoneDetails('${zoneId}')" class="mt-3 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-xs">
+                                View Details
+                            </button>
+                        </div>
+                    `;
+
+                    marker.bindPopup(popupContent);
+                    
+                    // Add click event for zone details
+                    marker.on('click', () => {
+                        showZoneDetails(zoneId, zoneData);
+                    });
+
+                    zoneMarkers.push(marker);
+                }
+            });
+        }
+
+        function updateMapStats(data) {
+            const zones = Object.values(data.zones);
+            const highRiskZones = zones.filter(zone => zone.aqi > 150).length;
+            const avgAQI = Math.round(zones.reduce((sum, zone) => sum + zone.aqi, 0) / zones.length);
+
+            document.getElementById('active-zones').textContent = zones.length;
+            document.getElementById('high-risk-zones').textContent = highRiskZones;
+            document.getElementById('avg-aqi').textContent = avgAQI;
+        }
+
+        function getAQIColor(aqi) {
+            if (aqi <= 50) return '#10b981';      // Green
+            if (aqi <= 100) return '#f59e0b';     // Yellow
+            if (aqi <= 150) return '#f97316';     // Orange
+            if (aqi <= 200) return '#ef4444';     // Red
+            return '#8b5cf6';                     // Purple
+        }
+
+        function showZoneDetails(zoneId, zoneData) {
+            const detailsPanel = document.getElementById('zone-details');
+            const zoneInfo = document.getElementById('zone-info');
+            
+            zoneInfo.innerHTML = `
+                <div class="bg-blue-500/10 p-4 rounded-lg border border-blue-500/20">
+                    <div class="text-sm text-gray-300">Zone</div>
+                    <div class="text-lg font-bold text-blue-400">${zoneData.zone_name}</div>
+                </div>
+                <div class="bg-${getAQIColorClass(zoneData.aqi)}-500/10 p-4 rounded-lg border border-${getAQIColorClass(zoneData.aqi)}-500/20">
+                    <div class="text-sm text-gray-300">Current AQI</div>
+                    <div class="text-lg font-bold text-${getAQIColorClass(zoneData.aqi)}-400">${zoneData.aqi}</div>
+                </div>
+                <div class="bg-purple-500/10 p-4 rounded-lg border border-purple-500/20">
+                    <div class="text-sm text-gray-300">PM2.5</div>
+                    <div class="text-lg font-bold text-purple-400">${zoneData.pollutants.pm25} µg/m³</div>
+                </div>
+                <div class="bg-cyan-500/10 p-4 rounded-lg border border-cyan-500/20">
+                    <div class="text-sm text-gray-300">Temperature</div>
+                    <div class="text-lg font-bold text-cyan-400">${zoneData.weather.temperature}°C</div>
+                </div>
+            `;
+            
+            detailsPanel.classList.remove('hidden');
+        }
+
+        function getAQIColorClass(aqi) {
+            if (aqi <= 50) return 'green';
+            if (aqi <= 100) return 'yellow';
+            if (aqi <= 150) return 'orange';
+            return 'red';
+        }
+
+        function setupMapControls() {
+            // View mode selector
+            document.getElementById('view-mode').addEventListener('change', function(e) {
+                currentViewMode = e.target.value;
+                loadMapData(); // Reload with new view mode
+            });
+
+            // Refresh button
+            document.getElementById('refresh-map').addEventListener('click', loadMapData);
+
+            // Fullscreen button
+            document.getElementById('fullscreen-map').addEventListener('click', function() {
+                const mapContainer = document.getElementById('map');
+                if (mapContainer.requestFullscreen) {
+                    mapContainer.requestFullscreen();
+                }
+            });
+
+            // Close details panel
+            document.getElementById('close-details').addEventListener('click', function() {
+                document.getElementById('zone-details').classList.add('hidden');
+            });
+        }
+
+        function startMapUpdates() {
+            // Update map data every 30 seconds
+            setInterval(loadMapData, 30000);
+            
+            // Update timestamp every second
+            setInterval(updateTimestamp, 1000);
+        }
+
+        function updateTimestamp() {
+            const now = new Date();
+            document.getElementById('last-update').textContent = now.toLocaleTimeString();
+        }
+
+        function loadFallbackMapData() {
+            // Fallback data when API is unavailable
+            const fallbackZones = {
+                devanahalli_town: {
+                    zone_name: 'Devanahalli Town',
+                    coordinates: { lat: 13.2475, lon: 77.7139 },
+                    aqi: 95,
+                    category: 'Moderate',
+                    pollutants: { pm25: 35.5, pm10: 65.2 },
+                    weather: { temperature: 28, windSpeed: 5 }
+                },
+                airport_zone: {
+                    zone_name: 'Airport Zone',
+                    coordinates: { lat: 13.1986, lon: 77.7066 },
+                    aqi: 130,
+                    category: 'Unhealthy for Sensitive Groups',
+                    pollutants: { pm25: 52.0, pm10: 89.5 },
+                    weather: { temperature: 29, windSpeed: 7 }
+                },
+                industrial_zone: {
+                    zone_name: 'Industrial Zone',
+                    coordinates: { lat: 13.2650, lon: 77.7300 },
+                    aqi: 168,
+                    category: 'Unhealthy',
+                    pollutants: { pm25: 68.2, pm10: 112.8 },
+                    weather: { temperature: 31, windSpeed: 3 }
+                },
+                residential_area: {
+                    zone_name: 'Residential Area',
+                    coordinates: { lat: 13.2300, lon: 77.7000 },
+                    aqi: 78,
+                    category: 'Moderate',
+                    pollutants: { pm25: 28.1, pm10: 52.3 },
+                    weather: { temperature: 27, windSpeed: 6 }
+                },
+                highway_junction: {
+                    zone_name: 'Highway Junction',
+                    coordinates: { lat: 13.2200, lon: 77.7200 },
+                    aqi: 145,
+                    category: 'Unhealthy for Sensitive Groups',
+                    pollutants: { pm25: 58.7, pm10: 95.1 },
+                    weather: { temperature: 30, windSpeed: 4 }
+                }
+            };
+
+            updateMapMarkers(fallbackZones);
+            updateMapStats({ zones: fallbackZones });
+            console.log('Using fallback map data');
+        }
+
+        // Global function for zone details
+        window.showZoneDetails = showZoneDetails;
+    </script>
+</body>
+</html>

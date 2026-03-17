@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Twin Simulator - AirIQ Smart City</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="static/css/styles.css">
+    <link rel="stylesheet" href="static/css/chatbot.css">
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="bg-black/20 backdrop-blur-lg border-b border-purple-500/20">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-cyan-400 to-purple-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-wind text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">AirIQ</h1>
+                        <p class="text-sm text-gray-300">Smart City Air Quality Intelligence</p>
+                    </div>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="index.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Dashboard</a>
+                    <a href="realtime.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Real-Time</a>
+                    <a href="prediction.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Predictions</a>
+                    <a href="map.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Map</a>
+                    <a href="digital_twin.html" class="text-cyan-400 font-semibold">Digital Twin</a>
+                    <a href="health.html" class="text-gray-300 hover:text-cyan-400 transition-colors">Health</a>
+                    <a href="school_mode.html" class="text-gray-300 hover:text-cyan-400 transition-colors">School Mode</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h2 class="text-4xl font-bold mb-4 bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                Digital Twin Pollution Simulator
+            </h2>
+            <p class="text-gray-300 text-lg">Interactive city simulation for Devanahalli environmental planning</p>
+        </div>
+
+        <!-- Simulation Controls -->
+        <div class="mb-8">
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">City Parameters</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Traffic Level -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm font-medium text-gray-300">Traffic Level</label>
+                            <span id="traffic-display" class="text-cyan-400 font-bold">50%</span>
+                        </div>
+                        <input type="range" id="traffic-level" min="0" max="100" value="50" 
+                               class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider">
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>Low</span>
+                            <span>High</span>
+                        </div>
+                    </div>
+
+                    <!-- Industrial Activity -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm font-medium text-gray-300">Industrial Activity</label>
+                            <span id="industrial-display" class="text-orange-400 font-bold">50%</span>
+                        </div>
+                        <input type="range" id="industrial-level" min="0" max="100" value="50" 
+                               class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider">
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>Minimal</span>
+                            <span>Heavy</span>
+                        </div>
+                    </div>
+
+                    <!-- Wind Speed -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm font-medium text-gray-300">Wind Speed</label>
+                            <span id="wind-display" class="text-green-400 font-bold">5 km/h</span>
+                        </div>
+                        <input type="range" id="wind-speed" min="0" max="25" value="5" 
+                               class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider">
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>0 km/h</span>
+                            <span>25 km/h</span>
+                        </div>
+                    </div>
+
+                    <!-- Green Cover -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm font-medium text-gray-300">Green Cover</label>
+                            <span id="green-display" class="text-emerald-400 font-bold">30%</span>
+                        </div>
+                        <input type="range" id="green-cover" min="0" max="100" value="30" 
+                               class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider">
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>None</span>
+                            <span>Dense</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-center">
+                    <button id="run-simulation" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-8 py-3 rounded-lg font-semibold transition-all transform hover:scale-105">
+                        <i class="fas fa-play mr-2"></i>Run Simulation
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simulation Results -->
+        <div id="simulation-results" class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8" style="display: none;">
+            <!-- AQI Prediction -->
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6 text-center">Predicted AQI</h3>
+                <div class="text-center">
+                    <div id="predicted-aqi-gauge" class="w-32 h-32 mx-auto rounded-full flex items-center justify-center text-white font-bold text-4xl mb-4 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-r from-cyan-400/20 to-purple-500/20 animate-pulse"></div>
+                        <span id="predicted-aqi-value" class="relative z-10">--</span>
+                    </div>
+                    <p id="predicted-aqi-category" class="text-lg font-semibold mb-2">--</p>
+                    <p class="text-sm text-gray-400">Simulated Result</p>
+                </div>
+            </div>
+
+            <!-- Impact Analysis -->
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">Impact Analysis</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-3 bg-red-500/10 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-car text-red-400"></i>
+                            <span class="text-sm">Traffic Impact</span>
+                        </div>
+                        <span id="traffic-impact" class="font-semibold text-red-400">+0 AQI</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 bg-orange-500/10 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-industry text-orange-400"></i>
+                            <span class="text-sm">Industrial Impact</span>
+                        </div>
+                        <span id="industrial-impact" class="font-semibold text-orange-400">+0 AQI</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 bg-green-500/10 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-wind text-green-400"></i>
+                            <span class="text-sm">Wind Benefit</span>
+                        </div>
+                        <span id="wind-impact" class="font-semibold text-green-400">-0 AQI</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 bg-emerald-500/10 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-leaf text-emerald-400"></i>
+                            <span class="text-sm">Green Benefit</span>
+                        </div>
+                        <span id="green-impact" class="font-semibold text-emerald-400">-0 AQI</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pollutant Breakdown -->
+            <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+                <h3 class="text-xl font-bold mb-6">Pollutant Levels</h3>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-300">PM2.5</span>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-20 bg-gray-600 rounded-full h-2">
+                                <div id="pm25-bar" class="bg-red-400 h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <span id="pm25-value" class="text-sm font-semibold w-16">-- μg/m³</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-300">PM10</span>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-20 bg-gray-600 rounded-full h-2">
+                                <div id="pm10-bar" class="bg-orange-400 h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <span id="pm10-value" class="text-sm font-semibold w-16">-- μg/m³</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-300">NO2</span>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-20 bg-gray-600 rounded-full h-2">
+                                <div id="no2-bar" class="bg-yellow-400 h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <span id="no2-value" class="text-sm font-semibold w-16">-- μg/m³</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-300">O3</span>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-20 bg-gray-600 rounded-full h-2">
+                                <div id="o3-bar" class="bg-blue-400 h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <span id="o3-value" class="text-sm font-semibold w-16">-- μg/m³</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Recommendations -->
+        <div id="ai-recommendations-panel" class="mb-8" style="display: none;">
+            <div class="bg-gradient-to-r from-purple-500/20 to-pink-500/20 backdrop-blur-lg rounded-2xl border border-purple-500/40 p-6">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-lightbulb text-2xl text-yellow-400 mr-3"></i>
+                    <h3 class="text-xl font-bold">AI Recommendations</h3>
+                </div>
+                <div id="recommendations-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Recommendations will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Scenario Presets -->
+        <div class="bg-black/30 backdrop-blur-lg rounded-2xl border border-purple-500/20 p-6">
+            <h3 class="text-xl font-bold mb-6">Scenario Presets</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="loadScenario('rush_hour')" class="p-4 bg-red-500/20 hover:bg-red-500/30 rounded-lg border border-red-500/40 transition-all">
+                    <div class="text-center">
+                        <i class="fas fa-car text-2xl text-red-400 mb-2"></i>
+                        <h4 class="font-semibold">Rush Hour</h4>
+                        <p class="text-sm text-gray-400">High traffic, normal industry</p>
+                    </div>
+                </button>
+                
+                <button onclick="loadScenario('industrial_peak')" class="p-4 bg-orange-500/20 hover:bg-orange-500/30 rounded-lg border border-orange-500/40 transition-all">
+                    <div class="text-center">
+                        <i class="fas fa-industry text-2xl text-orange-400 mb-2"></i>
+                        <h4 class="font-semibold">Industrial Peak</h4>
+                        <p class="text-sm text-gray-400">High industrial activity</p>
+                    </div>
+                </button>
+                
+                <button onclick="loadScenario('green_city')" class="p-4 bg-green-500/20 hover:bg-green-500/30 rounded-lg border border-green-500/40 transition-all">
+                    <div class="text-center">
+                        <i class="fas fa-leaf text-2xl text-green-400 mb-2"></i>
+                        <h4 class="font-semibold">Green City</h4>
+                        <p class="text-sm text-gray-400">High green cover, low pollution</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script src="static/js/api.js"></script>
+    <script src="static/js/charts.js"></script>
+    <script src="static/js/simulation.js"></script>
+    <script src="static/js/chatbot.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            updateSliderDisplays();
+        });
+
+        function setupEventListeners() {
+            // Slider event listeners
+            document.getElementById('traffic-level').addEventListener('input', updateSliderDisplays);
+            document.getElementById('industrial-level').addEventListener('input', updateSliderDisplays);
+            document.getElementById('wind-speed').addEventListener('input', updateSliderDisplays);
+            document.getElementById('green-cover').addEventListener('input', updateSliderDisplays);
+            
+            // Simulation button
+            document.getElementById('run-simulation').addEventListener('click', runSimulation);
+        }
+
+        function updateSliderDisplays() {
+            document.getElementById('traffic-display').textContent = document.getElementById('traffic-level').value + '%';
+            document.getElementById('industrial-display').textContent = document.getElementById('industrial-level').value + '%';
+            document.getElementById('wind-display').textContent = document.getElementById('wind-speed').value + ' km/h';
+            document.getElementById('green-display').textContent = document.getElementById('green-cover').value + '%';
+        }
+
+        async function runSimulation() {
+            const button = document.getElementById('run-simulation');
+            const originalText = button.innerHTML;
+            
+            // Show loading state
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Running Simulation...';
+            button.disabled = true;
+
+            try {
+                const params = {
+                    traffic: parseInt(document.getElementById('traffic-level').value),
+                    industrial: parseInt(document.getElementById('industrial-level').value),
+                    windSpeed: parseInt(document.getElementById('wind-speed').value),
+                    greenCover: parseInt(document.getElementById('green-cover').value),
+                    temperature: 28
+                };
+
+                const result = await AirIQAPI.simulateDigitalTwin(params);
+                displaySimulationResults(result);
+                
+                showNotification('Simulation completed successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Simulation error:', error);
+                showNotification('Simulation failed. Using sample data.', 'warning');
+                generateFallbackSimulation();
+            } finally {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+
+        function displaySimulationResults(result) {
+            // Show results panel
+            document.getElementById('simulation-results').style.display = 'grid';
+            document.getElementById('ai-recommendations-panel').style.display = 'block';
+
+            // Update AQI gauge
+            const aqiGauge = document.getElementById('predicted-aqi-gauge');
+            aqiGauge.style.backgroundColor = result.color;
+            document.getElementById('predicted-aqi-value').textContent = result.predictedAqi;
+            document.getElementById('predicted-aqi-category').textContent = result.category;
+
+            // Update impact analysis
+            const impacts = result.impacts || {};
+            document.getElementById('traffic-impact').textContent = `+${impacts.traffic?.contribution || 0} AQI`;
+            document.getElementById('industrial-impact').textContent = `+${impacts.industrial?.contribution || 0} AQI`;
+            document.getElementById('wind-impact').textContent = `-${impacts.wind?.reduction || 0} AQI`;
+            document.getElementById('green-impact').textContent = `-${impacts.green?.reduction || 0} AQI`;
+
+            // Update pollutant levels
+            const pollutants = result.pollutants || {};
+            updatePollutantBar('pm25', pollutants.pm25 || 0);
+            updatePollutantBar('pm10', pollutants.pm10 || 0);
+            updatePollutantBar('no2', pollutants.no2 || 0);
+            updatePollutantBar('o3', pollutants.o3 || 0);
+
+            // Update recommendations
+            displayRecommendations(result.recommendations || []);
+
+            // Animate the results
+            animateResults();
+        }
+
+        function updatePollutantBar(pollutant, value) {
+            const maxValues = { pm25: 100, pm10: 200, no2: 100, o3: 150 };
+            const percentage = Math.min((value / maxValues[pollutant]) * 100, 100);
+            
+            document.getElementById(`${pollutant}-bar`).style.width = percentage + '%';
+            document.getElementById(`${pollutant}-value`).textContent = value.toFixed(1) + ' μg/m³';
+        }
+
+        function displayRecommendations(recommendations) {
+            const container = document.getElementById('recommendations-list');
+            container.innerHTML = '';
+
+            recommendations.forEach(rec => {
+                const div = document.createElement('div');
+                div.className = 'p-4 bg-black/20 rounded-lg border border-purple-500/20';
+                
+                const priorityColor = {
+                    'high': 'text-red-400',
+                    'medium': 'text-yellow-400',
+                    'low': 'text-green-400',
+                    'critical': 'text-purple-400'
+                };
+
+                div.innerHTML = `
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-lightbulb text-yellow-400 mt-1"></i>
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <span class="text-sm font-semibold ${priorityColor[rec.priority] || 'text-gray-400'}">${rec.priority?.toUpperCase()}</span>
+                                <span class="text-xs text-gray-500">${rec.type}</span>
+                            </div>
+                            <p class="text-sm text-gray-300 mb-2">${rec.action}</p>
+                            <p class="text-xs text-green-400">${rec.expectedReduction}</p>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(div);
+            });
+        }
+
+        function animateResults() {
+            // Animate AQI value
+            const aqiElement = document.getElementById('predicted-aqi-value');
+            const targetAQI = parseInt(aqiElement.textContent);
+            animateNumber(aqiElement, 0, targetAQI, 1500);
+
+            // Animate pollutant bars
+            setTimeout(() => {
+                ['pm25', 'pm10', 'no2', 'o3'].forEach((pollutant, index) => {
+                    setTimeout(() => {
+                        const bar = document.getElementById(`${pollutant}-bar`);
+                        bar.style.transition = 'width 1s ease-out';
+                    }, index * 200);
+                });
+            }, 500);
+        }
+
+        function loadScenario(scenario) {
+            const scenarios = {
+                rush_hour: { traffic: 85, industrial: 50, wind: 3, green: 25 },
+                industrial_peak: { traffic: 60, industrial: 90, wind: 5, green: 20 },
+                green_city: { traffic: 30, industrial: 25, wind: 8, green: 70 }
+            };
+
+            const params = scenarios[scenario];
+            if (params) {
+                document.getElementById('traffic-level').value = params.traffic;
+                document.getElementById('industrial-level').value = params.industrial;
+                document.getElementById('wind-speed').value = params.wind;
+                document.getElementById('green-cover').value = params.green;
+                
+                updateSliderDisplays();
+                showNotification(`Loaded ${scenario.replace('_', ' ')} scenario`, 'info');
+            }
+        }
+
+        function generateFallbackSimulation() {
+            const traffic = parseInt(document.getElementById('traffic-level').value);
+            const industrial = parseInt(document.getElementById('industrial-level').value);
+            const wind = parseInt(document.getElementById('wind-speed').value);
+            const green = parseInt(document.getElementById('green-cover').value);
+
+            // Simple AQI calculation
+            let aqi = 50; // Base AQI
+            aqi += traffic * 0.8; // Traffic impact
+            aqi += industrial * 1.2; // Industrial impact
+            aqi -= wind * 2; // Wind benefit
+            aqi -= green * 0.5; // Green benefit
+            aqi = Math.max(20, Math.min(400, Math.round(aqi)));
+
+            const fallbackResult = {
+                predictedAqi: aqi,
+                category: getAQICategory(aqi),
+                color: getAQIColor(aqi),
+                pollutants: {
+                    pm25: aqi * 0.35,
+                    pm10: aqi * 0.65,
+                    no2: aqi * 0.42,
+                    o3: aqi * 0.55
+                },
+                impacts: {
+                    traffic: { contribution: Math.round(traffic * 0.8) },
+                    industrial: { contribution: Math.round(industrial * 1.2) },
+                    wind: { reduction: Math.round(wind * 2) },
+                    green: { reduction: Math.round(green * 0.5) }
+                },
+                recommendations: [
+                    {
+                        type: 'traffic',
+                        priority: aqi > 150 ? 'high' : 'medium',
+                        action: 'Implement traffic management systems',
+                        expectedReduction: '15-20% AQI reduction'
+                    },
+                    {
+                        type: 'green',
+                        priority: 'medium',
+                        action: 'Increase urban green spaces',
+                        expectedReduction: '10-15% AQI reduction'
+                    }
+                ]
+            };
+
+            displaySimulationResults(fallbackResult);
+        }
+    </script>
+</body>
+</html>
